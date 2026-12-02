@@ -96,6 +96,11 @@ a { color: inherit; }
 .go:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 .go.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .go.ghost:hover { border-color: var(--ink); }
+.amzline { margin: 12px 2px 2px; font-size: 13px; color: var(--muted); }
+.amz { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.amz:hover { text-decoration: underline; }
+.adinline { font-size: 11px; color: var(--muted); margin-left: 8px; }
+.soonitem .amz { margin-left: auto; font-size: 12px; white-space: nowrap; }
 .ad { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; text-align: center; }
 
 /* Filterbalk */
@@ -248,6 +253,7 @@ footer strong { color: var(--ink); font-weight: 600; }
         <option value="name">Naam A–Z</option>
       </select>
       <label class="switch" for="ship"><input type="checkbox" id="ship" checked> Incl. verzending</label>
+      <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
     </div>
   </div>
 </div>
@@ -279,7 +285,7 @@ footer strong { color: var(--ink); font-weight: 600; }
 <footer>
   <div class="wrap">
     <div>
-      <p><strong>Hoe we verdienen.</strong> Sommige links zijn affiliate-links, gemarkeerd met ‘advertentielink’. Koop je via zo’n link, dan krijgen wij een kleine commissie van de winkel. Jij betaalt niets extra en het heeft geen invloed op de volgorde.</p>
+      <p><strong>Hoe we verdienen.</strong> Sommige links zijn affiliate-links, gemarkeerd met ‘advertentielink’. Koop je via zo’n link, dan krijgen wij een kleine commissie van de winkel. Jij betaalt niets extra en het heeft geen invloed op de volgorde. Als Amazon-partner verdienen wij aan in aanmerking komende aankopen.</p>
       <p>Prijzen worden automatisch opgehaald en kunnen afwijken. De prijs op de site van de winkel is leidend.</p>
     </div>
     <div>
@@ -362,13 +368,16 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brand: "", kleur: "", sort: "kg", mat: "Alles", ship: true, open: {}, toon: PAGINA };
-  try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; } } catch (e) {}
+  var state = { q: "", brand: "", kleur: "", sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
+  try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function shopNaam(k) { return (shops[k] && shops[k].name) || k; }
-  function verzend(o) { var s = shops[o.shop] || {}; return (s.freeFrom != null && o.price >= s.freeFrom) ? 0 : (s.ship || 0); }
+  var AMAZON_TAG = "spoelprijs-21";
+  function amazonZoek(p) { return "https://www.amazon.nl/s?k=" + encodeURIComponent(p.brand + " " + p.name + " " + (p.colorName || "") + " filament") + "&tag=" + AMAZON_TAG; }
+  function amazonLink(p, kort) { return '<a class="amz" href="' + esc(amazonZoek(p)) + '" target="_blank" rel="sponsored nofollow noopener">' + (kort ? "Op Amazon" : "Ook bekijken op Amazon.nl") + ' <span aria-hidden="true">→</span></a>' + (kort ? "" : '<span class="adinline">advertentielink</span>'); }
+  function verzend(o) { if (o.shop === "amazon" && state.prime) return 0; var s = shops[o.shop] || {}; return (s.freeFrom != null && o.price >= s.freeFrom) ? 0 : (s.ship || 0); }
   function total(o) { return o.price + (state.ship ? verzend(o) : 0); }
   function link(p, o) { return o.url || ((SEARCH[o.shop] || "#") + encodeURIComponent(p.brand + " " + p.name + " " + (p.colorName || ""))); }
   function analyse(p) {
@@ -481,9 +490,11 @@ function start(data) {
   $("sort").addEventListener("change", function (e) { state.sort = e.target.value; bewaar(); render(); });
   $("ship").checked = state.ship;
   $("ship").addEventListener("change", function (e) { state.ship = e.target.checked; bewaar(); herbereken(); hero(); render(); });
+  $("prime").checked = state.prime;
+  $("prime").addEventListener("change", function (e) { state.prime = e.target.checked; bewaar(); herbereken(); hero(); render(); });
   $("morebtn").addEventListener("click", function () { state.toon += PAGINA; render(); });
   $("soonbtn").addEventListener("click", function () { var s = $("soon"); s.classList.toggle("open"); $("soonbtn").setAttribute("aria-expanded", s.classList.contains("open")); });
-  function bewaar() { try { localStorage.setItem("spoelprijs-filters", JSON.stringify({ sort: state.sort, ship: state.ship })); } catch (e) {} }
+  function bewaar() { try { localStorage.setItem("spoelprijs-filters", JSON.stringify({ sort: state.sort, ship: state.ship, prime: state.prime })); } catch (e) {} }
 
   function zoekPast(p) {
     var woorden = state.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -508,7 +519,8 @@ function start(data) {
           '<td class="r num"><strong>' + eur.format(o.price + v) + '</strong></td><td class="r num">' + eur.format(total(o) / kg) + '</td>' +
           '<td><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
           (s.affiliate ? '<span class="ad">advertentielink</span>' : '') + '</td></tr>';
-      }).join("") + '</tbody></table></div>';
+      }).join("") + '</tbody></table></div>' +
+      (a.offers.some(function (o) { return o.shop === "amazon"; }) ? '' : '<p class="amzline">' + amazonLink(p) + '</p>');
     return '<article class="row' + (open ? " open" : "") + '" data-id="' + esc(p.id) + '">' +
       '<button type="button" class="head" aria-expanded="' + (open ? "true" : "false") + '">' + spool(p.color) +
       '<div><div class="pname">' + esc(p.brand) + ' ' + esc(p.name) + (rang === 0 && state.sort === "kg" ? '<span class="rank">#1</span>' : '') + '</div><div class="pmeta">' + meta + '</div></div>' +
@@ -544,7 +556,7 @@ function start(data) {
     $("soon").hidden = !zonder.length;
     $("soonbtn").innerHTML = '<span>' + zonder.length + (zonder.length === 1 ? " filament wacht" : " filamenten wachten") + ' nog op een prijs</span><span aria-hidden="true">' + ($("soon").classList.contains("open") ? "▴" : "▾") + '</span>';
     $("soonlist").innerHTML = zonder.map(function (r) {
-      return '<div class="soonitem">' + spool(r.p.color, "spool") + '<span><b>' + esc(r.p.brand + " " + r.p.name) + '</b><br>' + esc(r.p.colorName) + ' · ' + gewicht(r.p.weight) + '</span></div>';
+      return '<div class="soonitem">' + spool(r.p.color, "spool") + '<span><b>' + esc(r.p.brand + " " + r.p.name) + '</b><br>' + esc(r.p.colorName) + ' · ' + gewicht(r.p.weight) + '</span>' + amazonLink(r.p, true) + '</div>';
     }).join("");
     Array.prototype.forEach.call($("list").querySelectorAll(".row > .head"), function (btn) {
       btn.addEventListener("click", function () { var id = btn.parentNode.dataset.id; state.open[id] = !state.open[id]; render(); });
