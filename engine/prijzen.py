@@ -9,7 +9,12 @@ Bronnen per winkel (zie config/winkels.json):
   - "feed"    : productfeed van een affiliate-netwerk (Awin, Daisycon) als CSV of CSV.gz.
                 Prijs, voorraad en affiliate-link komen rechtstreeks uit de feed.
   - "html"    : productpagina uitlezen. Eerst schema.org JSON-LD, daarna meta-tags.
-  - "handmatig": prijs staat in config/producten.json (bijv. Amazon, totdat je API-toegang hebt).
+  - "catalogus": hele assortiment van een webshop zonder feed. Methodes:
+                  "shopify"   -> /products.json van een Shopify-winkel
+                  "sitemap"   -> productpagina's uit de sitemap, gelezen via JSON-LD
+                  "categorie" -> categoriepagina's met een JSON-LD ItemList
+                Werkt verder net als een feed (EAN-koppeling en automatische catalogus).
+  - "handmatig": prijs staat in config/producten.json.
 
 Gebruik:
   python engine/prijzen.py                  # normaal draaien
@@ -155,6 +160,9 @@ def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
         prijs = parse_prijs(rij.get(kolommen.get("prijs", ""), ""))
         if prijs is None:
             continue
+        valuta = (rij.get(kolommen.get("valuta", ""), "") or "").strip().upper() if kolommen.get("valuta") else ""
+        if valuta and valuta != "EUR":
+            continue  # alleen euro-prijzen; een feed met dollars of ponden slaan we over
         aanbod = {
             "price": prijs,
             "stock": parse_voorraad(rij.get(kolommen.get("voorraad", ""), "")),
@@ -237,14 +245,20 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     hex_ = next((h for woorden, h in KLEUREN if any(w in zoek for w in woorden)), "#9aa0a6")
 
     naam = titel.split(",")[0]
-    if merk and naam.lower().startswith(merk.lower()):
-        naam = naam[len(merk):]
+    naam = re.sub(r"^\s*(3d[\s-]*)?(printer[\s-]*)?filament\s+", "", naam, flags=re.I)
+    if merk:
+        naam = re.sub(r"(?<![\w])" + re.escape(merk) + r"(?![\w])", " ", naam, flags=re.I)
     naam = re.sub(r"\b1[.,]75\s*mm\b|\d+(?:[.,]\d+)?\s*(kg|g)\b|/", " ", naam, flags=re.I)
     if kleurnaam:
         naam = re.sub(re.escape(kleurnaam) + r"\s*$", "", naam.strip(), flags=re.I)
     naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
     if not kleurnaam:
-        kleurnaam = "Zie winkel"
+        woorden = re.findall(r"[a-zà-ÿ]+", laag)
+        gevonden = next((w for w in woorden for zoekw, _ in KLEUREN if w in zoekw), None)
+        kleurnaam = gevonden.capitalize() if gevonden else "Zie winkel"
+        if gevonden:
+            naam = re.sub(r"\b" + re.escape(gevonden) + r"\b", " ", naam, flags=re.I)
+            naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
     p = {"brand": merk or titel.split()[0], "name": naam, "material": materiaal,
          "color": hex_, "colorName": kleurnaam, "weight": gewicht}
@@ -255,9 +269,29 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     return p
 
 
+_RUIS = r"\b(filament|3d|printing|printer|rfid|1[.,]75\s*mm|1[.,]75|mm|spool|spoel|the)\b"
+
+
+def sleutel_van(p: dict) -> str:
+    """Grove sleutel om hetzelfde filament bij winkels zonder EAN te herkennen: merk|naam|kleur|gewicht."""
+    def norm(t):
+        t = (t or "").lower()
+        t = re.sub(r"\(.*?\)", " ", t)
+        t = re.sub(_RUIS, " ", t)
+        return re.sub(r"[^a-z0-9+]+", "", t)
+    merk = norm(p.get("brand"))
+    naam = norm(p.get("name"))
+    if merk and naam.startswith(merk):
+        naam = naam[len(merk):]
+    return f"{merk}|{naam}|{norm(p.get('colorName'))}|{p.get('weight')}"
+
+
 def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) -> list[dict]:
-    """Voegt alle filamenten uit feeds met "auto_catalogus" toe die nog niet in de catalogus staan."""
+    """Voegt alle filamenten uit feeds/catalogi met "auto_catalogus" toe die nog niet in de catalogus staan.
+    Hetzelfde filament bij een tweede winkel (zelfde EAN of zelfde merk/naam/kleur/gewicht) wordt
+    aan het bestaande product gekoppeld in plaats van dubbel toegevoegd."""
     gezien = {p["ean"].lstrip("0") for p in bestaand if p.get("ean")}
+    per_sleutel: dict[str, dict] = {sleutel_van(p): p for p in bestaand}
     nieuw: list[dict] = []
     for sleutel, index in feeds.items():
         w = winkels.get(sleutel, {})
@@ -272,6 +306,12 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""))
             if not p:
                 continue
+            sl = sleutel_van(p)
+            if sl in per_sleutel:
+                ander = per_sleutel[sl]
+                if sleutel not in ander.setdefault("winkels", {}):
+                    ander["winkels"][sleutel] = {"sleutel": sl}
+                continue
             p["id"] = re.sub(r"[^a-z0-9]+", "-", f"auto-{sleutel}-{ean or a.get('feed_id')}".lower()).strip("-")
             p["auto"] = True
             if ean:
@@ -282,6 +322,7 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             for ander, idx in feeds.items():
                 if ander != sleutel and ean and f"ean:{ean}" in idx:
                     p["winkels"][ander] = {}
+            per_sleutel[sl] = p
             nieuw.append(p)
             teller += 1
             if teller >= w.get("auto_max", 2000):
@@ -333,7 +374,7 @@ def _producten_in(obj):
         typen = t if isinstance(t, list) else [t]
         if "Product" in typen or "ProductGroup" in typen:
             yield obj
-        for k in ("@graph", "hasVariant", "mainEntity"):
+        for k in ("@graph", "hasVariant", "mainEntity", "itemListElement", "item"):
             if k in obj:
                 yield from _producten_in(obj[k])
 
@@ -383,6 +424,183 @@ def lees_pagina(html: str, ean: str | None = None) -> dict:
         voorraad = parse_voorraad(p.meta.get("product:availability") or p.meta.get("og:availability") or p.meta.get("availability"))
         return {"price": prijs, "stock": voorraad, "bron": "meta"}
     raise ValueError("geen prijs gevonden op de pagina")
+
+
+# --------------------------------------------------------------------------------------
+# Bron 3: hele webshop zonder feed (Shopify, sitemap, categoriepagina's)
+# --------------------------------------------------------------------------------------
+
+_DIAM_GEW = re.compile(r"(\d[.,]\d+\s*mm|\d+(?:[.,]\d+)?\s*(kg|g)\b|refill|spool|spoel|rfid|with spool|without spool)", re.I)
+
+
+def _schoon_kleur(k: str) -> str:
+    k = re.sub(r"\(.*?\)|#?[0-9A-F]{6}\b", " ", k or "")
+    return re.sub(r"\s+", " ", k).strip(" -–/")
+
+
+def _splits_titel(titel: str) -> tuple[str, str]:
+    """"PLA - OFF Black" -> ("PLA", "OFF Black"); laat staan als het rechterdeel een gewicht/diameter is."""
+    if " - " in titel:
+        links, rechts = titel.rsplit(" - ", 1)
+        if not _DIAM_GEW.search(rechts) and len(rechts) <= 40:
+            return links.strip(), _schoon_kleur(rechts)
+    return titel, ""
+
+
+def _aanbod(index: dict, a: dict) -> None:
+    """Zet een aanbieding in de index onder EAN, id en (als het een filament is) de grove sleutel."""
+    if a.get("ean"):
+        index[f"ean:{a['ean'].lstrip('0')}"] = a
+    index[f"id:{a['feed_id']}"] = a
+    p = herken_filament(a["title"], a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""))
+    if p:
+        index.setdefault(f"sleutel:{sleutel_van(p)}", a)
+
+
+def _shopify(w: dict, ophaler: "Ophaler") -> dict:
+    basis = w["url"].rstrip("/")
+    index: dict[str, dict] = {}
+    for pagina in range(1, w.get("max_paginas", 20) + 1):
+        data = json.loads(ophaler.haal(f"{basis}/products.json?limit=250&page={pagina}").decode("utf-8"))
+        producten = data.get("products", [])
+        if not producten:
+            break
+        for pr in producten:
+            opties = [o.get("name", "") for o in pr.get("options", [])]
+            kleur_i = next((i for i, n in enumerate(opties) if re.search(r"kleur|colou?r|farbe", n, re.I)), None)
+            tags = pr.get("tags", [])
+            categorie = " ".join([pr.get("product_type", ""), " ".join(tags) if isinstance(tags, list) else str(tags), w.get("categorie_extra", "")])
+            basis_titel, titel_kleur = _splits_titel(pr.get("title", ""))
+            for v in pr.get("variants", []):
+                waarden = [v.get(f"option{i + 1}") or "" for i in range(len(opties))]
+                kleur = _schoon_kleur(waarden[kleur_i]) if kleur_i is not None and kleur_i < len(waarden) else ""
+                overig = [x for i, x in enumerate(waarden) if i != kleur_i and x and x.lower() != "default title"]
+                if not kleur:
+                    kleur = titel_kleur
+                    # zonder kleuroptie: een optie die geen gewicht/diameter is, is meestal de kleur
+                    if not kleur:
+                        kandidaat = [x for x in overig if not _DIAM_GEW.search(x)]
+                        if len(kandidaat) == 1:
+                            kleur = _schoon_kleur(kandidaat[0])
+                            overig.remove(kandidaat[0])
+                prijs = parse_prijs(v.get("price"))
+                if not prijs:
+                    continue
+                _aanbod(index, {
+                    "price": prijs,
+                    "stock": bool(v.get("available", True)),
+                    "url": f"{basis}/products/{pr.get('handle')}?variant={v.get('id')}",
+                    "ship": None,
+                    "title": f"{basis_titel} {' '.join(overig)}".strip(),
+                    "ean": str(v.get("barcode") or "").strip() if re.fullmatch(r"\d{8,14}", str(v.get("barcode") or "").strip()) else "",
+                    "feed_id": str(v.get("id")),
+                    "brand": w.get("merk") or pr.get("vendor", ""),
+                    "kleur": kleur,
+                    "categorie": categorie,
+                })
+    return index
+
+
+def _eigenschap(prod: dict, *namen: str) -> str:
+    for e in prod.get("additionalProperty") or []:
+        if isinstance(e, dict) and str(e.get("name", "")).lower() in namen:
+            return str(e.get("value", ""))
+    return ""
+
+
+def _uit_jsonld(html: str, pagina_url: str, w: dict, index: dict) -> int:
+    """Leest alle Product-blokken (ook varianten en ItemLists) van een pagina in de index."""
+    p = _PaginaParser()
+    p.feed(html)
+    teller = 0
+    for blok in p.jsonld:
+        try:
+            data = json.loads(blok.strip())
+        except json.JSONDecodeError:
+            continue
+        groepen = {}
+        for prod in _producten_in(data):
+            t = prod.get("@type")
+            typen = t if isinstance(t, list) else [t]
+            if "ProductGroup" in typen:
+                for var in prod.get("hasVariant") or []:
+                    if isinstance(var, dict):
+                        groepen[id(var)] = prod
+                continue
+            groep = groepen.get(id(prod), {})
+            aanb = [o for o in _aanbiedingen(prod) if parse_prijs(o.get("price")) and o.get("currency") in (None, "", "EUR")]
+            if not aanb:
+                continue
+            beste = min(aanb, key=lambda o: parse_prijs(o["price"]))
+            offers = prod.get("offers")
+            offer_url = (offers[0] if isinstance(offers, list) and offers else offers or {}).get("url") if isinstance(offers, (list, dict)) else None
+            merk = prod.get("brand") or groep.get("brand") or {}
+            merk = merk.get("name", "") if isinstance(merk, dict) else str(merk)
+            naam = str(prod.get("name", ""))
+            delen = [d.strip() for d in naam.split(" / ")]
+            basis, kleur = _splits_titel(delen[0])
+            kleur = kleur or _schoon_kleur(_eigenschap(prod, "kleur", "color", "colour", "farbe") or str(prod.get("color") or ""))
+            gewicht = _eigenschap(prod, "gewicht", "weight", "netto gewicht", "inhoud")
+            titel = " ".join([basis] + delen[1:] + ([gewicht] if gewicht and not _gewicht_gram(naam) else []))
+            gtin = str(prod.get("gtin13") or prod.get("gtin") or prod.get("ean") or "").strip()
+            _aanbod(index, {
+                "price": parse_prijs(beste["price"]),
+                "stock": parse_voorraad(beste.get("availability")) is not False,
+                "url": offer_url or prod.get("url") or pagina_url,
+                "ship": None,
+                "title": titel,
+                "ean": gtin if re.fullmatch(r"\d{8,14}", gtin) else "",
+                "feed_id": str(prod.get("sku") or offer_url or prod.get("url") or naam),
+                "brand": w.get("merk") or merk,
+                "kleur": kleur,
+                "categorie": " ".join([_eigenschap(prod, "materiaal", "material"), w.get("categorie_extra", "")]),
+            })
+            teller += 1
+    return teller
+
+
+def _sitemap_urls(w: dict, ophaler: "Ophaler") -> list[str]:
+    te_doen = list(w["sitemaps"] if isinstance(w.get("sitemaps"), list) else [w["sitemap"]])
+    urls: list[str] = []
+    gezien = set()
+    while te_doen:
+        sm = te_doen.pop(0)
+        if sm in gezien:
+            continue
+        gezien.add(sm)
+        tekst = ophaler.haal(sm).decode("utf-8", "replace")
+        locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", tekst)
+        if "<sitemapindex" in tekst:
+            filt = w.get("sitemap_filter", "product")
+            te_doen += [l for l in locs if re.search(filt, l, re.I)]
+        else:
+            urls += locs
+    patroon = re.compile(w.get("url_filter", "filament|pla|petg|tpu"), re.I)
+    uitsluiten = re.compile(w["url_uitsluiten"], re.I) if w.get("url_uitsluiten") else None
+    gekozen = [u for u in dict.fromkeys(urls) if patroon.search(u) and not (uitsluiten and uitsluiten.search(u))]
+    return gekozen[: w.get("max_paginas", 600)]
+
+
+def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
+    """Geeft (index, samenvatting) terug voor een winkel van type "catalogus"."""
+    methode = w.get("methode")
+    if methode == "shopify":
+        index = _shopify(w, ophaler)
+        return index, f"{len({id(a) for a in index.values()})} varianten (shopify)"
+    index: dict[str, dict] = {}
+    if methode == "sitemap":
+        paginas = _sitemap_urls(w, ophaler)
+    elif methode == "categorie":
+        paginas = list(w["paginas"])
+    else:
+        raise ValueError(f"onbekende catalogusmethode {methode}")
+    fouten = 0
+    for url in paginas:
+        try:
+            _uit_jsonld(ophaler.haal(url).decode("utf-8", "replace"), url, w, index)
+        except Exception:  # noqa: BLE001
+            fouten += 1
+    return index, f"{len(paginas)} pagina's, {len({id(a) for a in index.values()})} producten" + (f", {fouten} mislukt" if fouten else "")
 
 
 # --------------------------------------------------------------------------------------
@@ -444,6 +662,16 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         except Exception as e:  # noqa: BLE001
             rapport["feeds"][sleutel] = f"mislukt: {e}"
 
+    # Webshops zonder feed: hele assortiment inlezen
+    for sleutel, w in winkels.items():
+        if w.get("type") != "catalogus" or w.get("actief") is False:
+            continue
+        try:
+            feeds[sleutel], samenvatting = lees_catalogus(w, ophaler)
+            rapport["feeds"][sleutel] = samenvatting
+        except Exception as e:  # noqa: BLE001
+            rapport["feeds"][sleutel] = f"mislukt: {e}"
+
     # Catalogusproducten met een EAN ook vergelijken bij elke feed waarin dat EAN voorkomt
     for prod in producten:
         ean = (prod.get("ean") or "").lstrip("0")
@@ -452,6 +680,12 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         for sleutel, idx in feeds.items():
             if sleutel not in prod.setdefault("winkels", {}) and f"ean:{ean}" in idx:
                 prod["winkels"][sleutel] = {}
+    # ... en zonder EAN op merk/naam/kleur/gewicht bij winkels zonder feed
+    for prod in producten:
+        sl = sleutel_van(prod)
+        for sleutel, idx in feeds.items():
+            if winkels.get(sleutel, {}).get("type") == "catalogus" and sleutel not in prod.setdefault("winkels", {}) and f"sleutel:{sl}" in idx:
+                prod["winkels"][sleutel] = {"sleutel": sl}
 
     # Alle overige filamenten uit de feeds automatisch toevoegen
     auto = auto_producten(feeds, winkels, producten)
@@ -467,10 +701,12 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
             if not w or w.get("actief") is False:
                 continue
             try:
-                if w["type"] == "feed":
+                if w["type"] in ("feed", "catalogus"):
                     if sleutel not in feeds:
                         raise RuntimeError("feed niet beschikbaar")
                     zoek = [f"id:{cfg['id']}"] if cfg.get("id") else []
+                    if cfg.get("sleutel"):
+                        zoek.append(f"sleutel:{cfg['sleutel']}")
                     if prod.get("ean"):
                         zoek.append(f"ean:{prod['ean'].lstrip('0')}")
                     treffer = next((feeds[sleutel][k] for k in zoek if k in feeds[sleutel]), None)
@@ -479,7 +715,7 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
                     gevonden = dict(treffer)
                     url = gevonden.get("url") or cfg.get("url")
                     # Feed-links van Awin/Daisycon zijn al affiliate-links
-                    if url and not w.get("feed_is_affiliate", True):
+                    if url and (w["type"] == "catalogus" or not w.get("feed_is_affiliate", True)):
                         url = affiliate_url(url, w)
                 elif w["type"] == "html":
                     html = ophaler.haal(cfg["url"]).decode("utf-8", "replace")
@@ -566,21 +802,22 @@ def main(argv=None) -> int:
 
     res = draai(Path(a.winkels), Path(a.producten), Path(a.uit), Path(a.history), a.droog, Ophaler(a.vertraging))
     r = res["_rapport"]
+    winkels_cfg = laad_json(Path(a.winkels)) or {}
     print(f"Prijzen opgehaald: {r['ok']}  ·  oude prijs gebruikt: {r['oud']}  ·  producten: {len(res['products'])}")
     for k, v in r["feeds"].items():
-        print(f"  feed {k}: {v}")
+        print(f"  {'catalogus' if winkels_cfg.get(k, {}).get('type') == 'catalogus' else 'feed'} {k}: {v}")
     if r.get("auto"):
         print(f"  + {r['auto']} filamenten automatisch toegevoegd uit de feeds")
     # Meldingen over een ontbrekende feed samenvatten in één regel per winkel
     zonder_feed: dict[str, int] = {}
     for m in r["mislukt"]:
-        if m.endswith(": feed niet beschikbaar"):
+        if m.endswith(": feed niet beschikbaar") or m.endswith(": product niet in feed"):
             winkel = m.split(" @ ")[1].split(":")[0]
             zonder_feed[winkel] = zonder_feed.get(winkel, 0) + 1
         else:
             print(f"  ! {m}")
     for winkel, n in zonder_feed.items():
-        print(f"  - {winkel}: {n} producten overgeslagen (nog geen feed)")
+        print(f"  - {winkel}: {n} producten niet gevonden of nog geen feed")
     return 0 if r["ok"] or r["oud"] else 1
 
 
