@@ -168,5 +168,102 @@ class TestAutoCatalogus(unittest.TestCase):
         self.assertTrue(all(p["offers"] for p in res["products"]))
 
 
+class TestValuta(unittest.TestCase):
+    def test_alleen_euro(self):
+        csvtekst = "ean,search_price,currency,product_name\n111,20.00,EUR,PLA zwart\n222,25.00,USD,PLA wit\n"
+        idx = pz.lees_feed(csvtekst.encode(), {"ean": "ean", "prijs": "search_price", "valuta": "currency", "naam": "product_name"})
+        self.assertIn("ean:111", idx)
+        self.assertNotIn("ean:222", idx)
+
+
+class NepOphaler:
+    def __init__(self, paginas):
+        self.paginas = paginas
+        self.gevraagd = []
+    def haal(self, url, robots=True):
+        self.gevraagd.append(url)
+        for k, v in self.paginas.items():
+            if url.startswith(k):
+                return v.encode("utf-8") if isinstance(v, str) else v
+        raise OSError("404 " + url)
+
+
+SHOPIFY = json.dumps({"products": [
+    {"title": "PLA - OFF Black", "handle": "pla-off-black", "vendor": "TM3D", "product_type": "", "tags": [],
+     "options": [{"name": "Diameter"}, {"name": "Gewicht"}],
+     "variants": [{"id": 1, "option1": "1.75mm", "option2": "1KG", "price": "11.99", "available": True},
+                  {"id": 2, "option1": "2.85mm", "option2": "1KG", "price": "12.99", "available": True}]},
+    {"title": "Polymaker PolyTerra PLA", "handle": "polyterra", "vendor": "Polymaker", "product_type": "Filament", "tags": [],
+     "options": [{"name": "Kleur"}, {"name": "Gewicht"}],
+     "variants": [{"id": 3, "option1": "Charcoal Black", "option2": "1 kg", "price": "19.99", "available": False}]},
+    {"title": "Spoelhouder", "handle": "houder", "vendor": "TM3D", "product_type": "Accessoire", "tags": [],
+     "options": [{"name": "Title"}], "variants": [{"id": 4, "option1": "Default Title", "price": "5.00", "available": True}]},
+]})
+
+BAMBU = """<html><script type="application/ld+json">{"@context":"https://schema.org/","@type":"ProductGroup","name":"PLA Pure",
+"brand":{"@type":"Brand","name":"Bambu Lab"},"hasVariant":[
+{"@type":"Product","sku":"11","name":"PLA Pure - Milky Pink (17200) / Refill / 1kg","offers":{"@type":"Offer","url":"https://b/x?id=11","priceCurrency":"EUR","price":18.99,"availability":"https://schema.org/InStock"}},
+{"@type":"Product","sku":"12","name":"PLA Pure - Milky Pink (17200) / Spool / 1kg","offers":{"@type":"Offer","url":"https://b/x?id=12","priceCurrency":"EUR","price":22.99,"availability":"https://schema.org/OutOfStock"}}]}</script></html>"""
+
+ITEMLIST = """<html><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"OnlineStore","name":"X"},
+{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://d/p/a/","item":{"@type":"Product","sku":"Q1","gtin13":"6971636403180",
+"name":"3D Filament Creality PLA+ 1.75mm grijs 1kg","brand":{"@type":"Brand","name":"Creality"},
+"offers":[{"@type":"Offer","url":"https://d/p/a/","availability":"https://schema.org/InStock","price":11.22,"priceCurrency":"EUR"}]}}]}]}</script></html>"""
+
+PRODUCTPAGINA = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Fiberlogy Easy PLA Black 1 kg",
+"brand":{"@type":"Brand","name":"Fiberlogy"},"gtin13":"5902560990706","sku":"F1","additionalProperty":[{"@type":"PropertyValue","name":"Kleur","value":"Zwart"}],
+"offers":{"@type":"Offer","availability":"https://schema.org/InStock","price":23.95,"priceCurrency":"EUR","url":"https://f/pla-filament/easy-black"}}</script>"""
+
+SITEMAP = "<urlset><url><loc>https://f/pla-filament/easy-black</loc></url><url><loc>https://f/over-ons</loc></url></urlset>"
+
+
+class TestCatalogus(unittest.TestCase):
+    def test_shopify(self):
+        o = NepOphaler({"https://s/products.json?limit=250&page=1": SHOPIFY, "https://s/products.json?limit=250&page=2": '{"products": []}'})
+        idx, samen = pz.lees_catalogus({"methode": "shopify", "url": "https://s", "categorie_extra": "filament"}, o)
+        tm = idx["id:1"]
+        self.assertEqual(tm["kleur"], "OFF Black")
+        self.assertEqual(tm["price"], 11.99)
+        p = pz.herken_filament(tm["title"], tm["categorie"], tm["brand"], tm["kleur"])
+        self.assertEqual((p["material"], p["weight"], p["colorName"]), ("PLA", 1000, "OFF Black"))
+        self.assertIsNone(pz.herken_filament(idx["id:2"]["title"], idx["id:2"]["categorie"]))  # 2,85 mm
+        self.assertFalse(idx["id:3"]["stock"])
+        self.assertEqual(idx["id:3"]["kleur"], "Charcoal Black")
+        self.assertIn("?variant=3", idx["id:3"]["url"])
+
+    def test_productgroep_varianten(self):
+        idx = {}
+        pz._uit_jsonld(BAMBU, "https://b/x", {"categorie_extra": "filament"}, idx)
+        a = idx["id:11"]
+        self.assertEqual((a["brand"], a["kleur"], a["price"]), ("Bambu Lab", "Milky Pink", 18.99))
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual(p["name"], "PLA Pure Refill")
+        self.assertFalse(idx["id:12"]["stock"])
+
+    def test_itemlist_en_kleur_uit_titel(self):
+        o = NepOphaler({"https://d/g/pla/": ITEMLIST})
+        idx, _ = pz.lees_catalogus({"methode": "categorie", "paginas": ["https://d/g/pla/"]}, o)
+        a = idx["ean:6971636403180"]
+        self.assertEqual(a["price"], 11.22)
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual((p["colorName"], p["material"]), ("Grijs", "PLA"))
+
+    def test_sitemap(self):
+        o = NepOphaler({"https://f/sitemap.xml": SITEMAP, "https://f/pla-filament/easy-black": PRODUCTPAGINA})
+        idx, samen = pz.lees_catalogus({"methode": "sitemap", "sitemap": "https://f/sitemap.xml", "url_filter": r"-filament/"}, o)
+        self.assertNotIn("https://f/over-ons", o.gevraagd)
+        a = idx["ean:5902560990706"]
+        self.assertEqual((a["kleur"], a["price"]), ("Zwart", 23.95))
+
+    def test_koppelen_op_sleutel(self):
+        bestaand = [{"id": "pt", "brand": "Polymaker", "name": "PolyTerra PLA", "colorName": "Charcoal Black", "weight": 1000, "winkels": {}}]
+        o = NepOphaler({"https://s/products.json?limit=250&page=1": SHOPIFY, "https://s/products.json?limit=250&page=2": '{"products": []}'})
+        idx, _ = pz.lees_catalogus({"methode": "shopify", "url": "https://s"}, o)
+        self.assertIn("sleutel:" + pz.sleutel_van(bestaand[0]), idx)
+        nieuw = pz.auto_producten({"filamentz": idx}, {"filamentz": {"auto_catalogus": True}}, bestaand)
+        self.assertTrue(all(p["brand"] != "Polymaker" for p in nieuw))
+        self.assertIn("filamentz", bestaand[0]["winkels"])
+
+
 if __name__ == "__main__":
     unittest.main()
