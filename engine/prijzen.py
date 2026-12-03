@@ -220,6 +220,33 @@ MERKEN = {
 }
 
 
+# Engelse basiskleuren in het Nederlands, zodat "Black" en "Zwart" hetzelfde filament zijn
+KLEUR_NL = {
+    "black": "Zwart", "white": "Wit", "grey": "Grijs", "gray": "Grijs", "red": "Rood", "blue": "Blauw",
+    "green": "Groen", "yellow": "Geel", "orange": "Oranje", "purple": "Paars", "violet": "Paars", "pink": "Roze",
+    "brown": "Bruin", "silver": "Zilver", "gold": "Goud", "transparent": "Transparant", "clear": "Transparant",
+    "natural": "Naturel", "naturel": "Naturel", "beige": "Beige", "ivory": "Ivoor", "magenta": "Magenta",
+    "cyan": "Cyaan", "teal": "Teal", "lavender": "Lavendel", "rainbow": "Regenboog", "bronze": "Brons",
+}
+AFKORTINGEN = {"PLA", "PETG", "ABS", "ASA", "TPU", "TPE", "PC", "PA", "CF", "GF", "HS", "HF", "PVA", "PET", "RPLA", "CR", "HP", "UV", "ST", "PLA+", "ABS+"}
+
+
+def kleur_nl(kleur: str) -> str:
+    k = (kleur or "").strip()
+    return KLEUR_NL.get(k.lower(), k[:1].upper() + k[1:] if k.islower() else k)
+
+
+def netjes(naam: str) -> str:
+    """"RAPID PETG" -> "Rapid PETG": hoofdletterwoorden normaal maken, afkortingen laten staan."""
+    def woord(m):
+        w = m.group(0)
+        kern = re.sub(r"[^A-Z+]", "", w)
+        if w.isupper() and len(kern) > 3 and kern not in AFKORTINGEN and not re.search(r"\d", w):
+            return w.capitalize()
+        return w
+    return re.sub(r"[A-Za-z+]+", woord, naam)
+
+
 def merk_canon(merk: str) -> str:
     merk = (merk or "").strip()
     sleutel = re.sub(r"[^a-z0-9]", "", merk.lower())
@@ -272,7 +299,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     for m in {merk, merk_canon(merk)} - {""}:
         naam = re.sub(r"(?<![\w])" + re.escape(m) + r"(?![\w])", " ", naam, flags=re.I)
     naam = re.sub(r"\b1[.,]75\s*mm\b|\d+(?:[.,]\d+)?\s*(kg|g)\b|/", " ", naam, flags=re.I)
-    naam = re.sub(r"\b(3d[\s-]*)?(printer[\s-]*)?filament\b|\b3d[\s-]*printer\b", " ", naam, flags=re.I)
+    naam = re.sub(r"\b(3d[\s-]*)?(print(er|ing)[\s-]*)?filaments?\b|\b3d[\s-]*print(er|ing)\b|\(\s*(rfid)?\s*\)|\brfid\b", " ", naam, flags=re.I)
     if extra and extra.lower() not in naam.lower():
         naam = f"{naam} {extra}"
     if kleurnaam:
@@ -286,6 +313,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
             naam = re.sub(r"\b" + re.escape(gevonden) + r"\b", " ", naam, flags=re.I)
             naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
+    naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–"))
+    kleurnaam = kleur_nl(kleurnaam)
     p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
          "color": hex_, "colorName": kleurnaam, "weight": gewicht}
     if mat:
@@ -309,7 +338,7 @@ def sleutel_van(p: dict) -> str:
     naam = norm(p.get("name"))
     if merk and naam.startswith(merk):
         naam = naam[len(merk):]
-    return f"{merk}|{naam}|{norm(p.get('colorName'))}|{p.get('weight')}"
+    return f"{merk}|{naam}|{norm(kleur_nl(p.get('colorName')))}|{p.get('weight')}"
 
 
 def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) -> list[dict]:
