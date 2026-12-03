@@ -304,5 +304,31 @@ class TestPaginas(unittest.TestCase):
             self.assertIn("https://spoelprijs.nl/merk/esun/", (Path(d) / "sitemap.xml").read_text(encoding="utf-8"))
 
 
+class TestBol(unittest.TestCase):
+    def test_bol_zoekresultaten(self):
+        class NepApi:
+            def __init__(self, *a): pass
+            def zoek(self, term, pagina, per_pagina=50):
+                if pagina > 1:
+                    return {"results": []}
+                return {"results": [{"ean": "6971636403180", "title": "eSUN PLA+ Filament 1.75mm 1kg Zwart",
+                                     "url": "https://www.bol.com/nl/nl/p/x/1/", "offer": {"price": 18.99}}]}
+        oud, pz.BolApi = pz.BolApi, NepApi
+        os.environ["BOL_CLIENT_ID"], os.environ["BOL_CLIENT_SECRET"] = "a", "b"
+        try:
+            idx, samen = pz.lees_catalogus({"methode": "bol", "zoektermen": ["pla filament"]}, None)
+        finally:
+            pz.BolApi = oud
+        a = idx["ean:6971636403180"]
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual((p["brand"], p["name"], p["colorName"]), ("eSUN", "PLA+", "Zwart"))
+
+    def test_bol_affiliate_link(self):
+        os.environ["BOL_SITE_ID"] = "12345"
+        w = {"affiliate": True, "affiliate_env": {"site": "BOL_SITE_ID"},
+             "affiliate_sjabloon": "https://partner.bol.com/click/click?p=2&t=url&s={site}&f=TXL&url={url}&name=Spoelprijs"}
+        self.assertIn("s=12345", pz.affiliate_url("https://www.bol.com/nl/nl/p/x/1/", w))
+
+
 if __name__ == "__main__":
     unittest.main()

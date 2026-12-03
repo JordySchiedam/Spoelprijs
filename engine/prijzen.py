@@ -27,6 +27,7 @@ Alleen de standaardbibliotheek van Python 3.9+ is nodig.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import gzip
 import io
@@ -293,6 +294,11 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     zoek = (kleurnaam or titel).lower()
     hex_ = next((h for woorden, h in KLEUREN if any(w in zoek for w in woorden)), "#9aa0a6")
 
+    if not merk:  # geen merk meegegeven: zoek een bekend merk in de titel, anders het eerste woord
+        woorden = re.findall(r"[\w+-]+", titel)
+        paren = [a + b for a, b in zip(woorden, woorden[1:])]
+        merk = next((titel_w for titel_w in paren + woorden if re.sub(r"[^a-z0-9]", "", titel_w.lower()) in MERKEN), "")
+        merk = MERKEN.get(re.sub(r"[^a-z0-9]", "", merk.lower()), "") if merk else (woorden[0] if woorden else "")
     # "Silk - Cyaan" als kleur: het eerste deel hoort bij de naam
     extra = ""
     if " - " in kleurnaam:
@@ -638,9 +644,78 @@ def _sitemap_urls(w: dict, ophaler: "Ophaler") -> list[str]:
     return gekozen[: w.get("max_paginas", 600)]
 
 
+class BolApi:
+    """Marketing Catalog API van bol (voor affiliates). Inloggen met client credentials;
+    een token is ~5 minuten geldig en wordt hergebruikt."""
+    TOKEN_URL = "https://login.bol.com/token?grant_type=client_credentials"
+    BASIS = "https://api.bol.com/marketing/catalog/v1"
+
+    def __init__(self, client_id: str, secret: str, ophaler: "Ophaler"):
+        self.sleutel = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+        self.ophaler = ophaler
+        self.token, self.tot = "", 0.0
+
+    def _token(self) -> str:
+        if time.time() < self.tot - 30:
+            return self.token
+        req = urllib.request.Request(self.TOKEN_URL, data=b"", method="POST", headers={
+            "Authorization": f"Basic {self.sleutel}", "Accept": "application/json", "Content-Length": "0"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        self.token, self.tot = d["access_token"], time.time() + int(d.get("expires_in", 299))
+        return self.token
+
+    def zoek(self, term: str, pagina: int, per_pagina: int = 50) -> dict:
+        q = urllib.parse.urlencode({"search-term": term, "country-code": "NL", "page": pagina,
+                                    "page-size": per_pagina, "include-offer": "true", "include-image": "false"})
+        wacht = self.ophaler.vertraging - (time.time() - self.ophaler._laatst.get("api.bol.com", 0))
+        if wacht > 0:
+            time.sleep(min(wacht, 1.0))
+        req = urllib.request.Request(f"{self.BASIS}/products/search?{q}", headers={
+            "Authorization": f"Bearer {self._token()}", "Accept": "application/json",
+            "Accept-Language": "nl-NL", "User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return json.loads(r.read().decode("utf-8"))
+        finally:
+            self.ophaler._laatst["api.bol.com"] = time.time()
+
+
+def _bol(w: dict, ophaler: "Ophaler") -> dict:
+    cid, geheim = os.environ.get(w.get("client_id_env", "BOL_CLIENT_ID")), os.environ.get(w.get("secret_env", "BOL_CLIENT_SECRET"))
+    if not cid or not geheim:
+        raise RuntimeError("nog geen bol API-sleutel (secrets BOL_CLIENT_ID en BOL_CLIENT_SECRET)")
+    api = BolApi(cid, geheim, ophaler)
+    index: dict[str, dict] = {}
+    for term in w.get("zoektermen", ["pla filament", "petg filament", "tpu filament"]):
+        for pagina in range(1, w.get("max_paginas", 8) + 1):
+            data = api.zoek(term, pagina)
+            resultaten = data.get("results") or data.get("products") or []
+            if not resultaten:
+                break
+            for pr in resultaten:
+                offer = pr.get("offer") or {}
+                prijs = parse_prijs(offer.get("price"))
+                ean = str(pr.get("ean") or "").strip()
+                if not prijs or not ean:
+                    continue
+                titel = str(pr.get("title") or "")
+                _aanbod(index, {
+                    "price": prijs, "stock": True, "url": pr.get("url") or f"https://www.bol.com/nl/nl/s/?searchtext={ean}",
+                    "ship": None, "title": titel, "ean": ean, "feed_id": ean,
+                    "brand": "", "kleur": "", "categorie": "filament" if "filament" in term else "",
+                })
+            if len(resultaten) < 50:
+                break
+    return index
+
+
 def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
     """Geeft (index, samenvatting) terug voor een winkel van type "catalogus"."""
     methode = w.get("methode")
+    if methode == "bol":
+        index = _bol(w, ophaler)
+        return index, f"{len({id(a) for a in index.values()})} producten (bol API)"
     if methode == "shopify":
         index = _shopify(w, ophaler)
         return index, f"{len({id(a) for a in index.values()})} varianten (shopify)"

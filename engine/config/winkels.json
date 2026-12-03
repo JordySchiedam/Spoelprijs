@@ -209,5 +209,32 @@
     "verzending": 9.99,
     "gratis_vanaf": 99,
     "_opmerking": "Gratis verzending vanaf €99 (store.creality.com/eu). Varianten hebben geen kleurnaam in de data: één regel per product met de laagste prijs. Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling."
+  },
+  "bol": {
+    "naam": "bol",
+    "type": "catalogus",
+    "methode": "bol",
+    "affiliate": true,
+    "client_id_env": "BOL_CLIENT_ID",
+    "secret_env": "BOL_CLIENT_SECRET",
+    "zoektermen": [
+      "pla filament 1.75",
+      "petg filament 1.75",
+      "tpu filament",
+      "abs filament",
+      "asa filament",
+      "silk pla filament",
+      "mat pla filament",
+      "pla+ filament"
+    ],
+    "max_paginas": 6,
+    "auto_catalogus": true,
+    "affiliate_sjabloon": "https://partner.bol.com/click/click?p=2&t=url&s={site}&f=TXL&url={url}&name=Spoelprijs",
+    "affiliate_env": {
+      "site": "BOL_SITE_ID"
+    },
+    "verzending": 2.99,
+    "gratis_vanaf": 25,
+    "_opmerking": "Marketing Catalog API van bol (geen scraping). Secrets: BOL_CLIENT_ID, BOL_CLIENT_SECRET, BOL_SITE_ID. Verzending: schatting (gratis vanaf €25 bij bol zelf; partners kunnen afwijken)."
   }
 }
