@@ -631,6 +631,36 @@ def laad_json(pad: Path, standaard=None):
         return standaard
 
 
+def schrijf_geschiedenis(history_pad: Path, uit: Path, nu: datetime, dagen: int = 90) -> dict:
+    """Maakt uit history.csv een klein bestand voor de grafiek op de site:
+    per product per dag de laagste prijs (op voorraad als dat kan) en bij welke winkel."""
+    grens = (nu.date() - timedelta(days=dagen)).isoformat()
+    per: dict[str, dict[str, tuple]] = {}
+    with history_pad.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("datum", "") < grens:
+                continue
+            try:
+                prijs = float(r["prijs"])
+            except (KeyError, ValueError):
+                continue
+            voorraad = r.get("voorraad") == "1"
+            dag = per.setdefault(r["product"], {})
+            # sorteer: eerst op voorraad, dan op prijs
+            kandidaat = (not voorraad, prijs, r["winkel"])
+            if r["datum"] not in dag or kandidaat < dag[r["datum"]]:
+                dag[r["datum"]] = kandidaat
+    data = {
+        "updated": nu.isoformat(timespec="seconds"),
+        "dagen": dagen,
+        "p": {pid: [[d, round(v[1], 2), v[2]] for d, v in sorted(dag.items())] for pid, dag in per.items()},
+    }
+    tmp = uit.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(uit)
+    return data
+
+
 def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Path | None,
           droog: bool = False, ophaler: Ophaler | None = None, nu: datetime | None = None) -> dict:
     winkels = laad_json(winkels_pad)
@@ -785,6 +815,8 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
                 if nieuw:
                     schrijver.writerow(["datum", "product", "winkel", "prijs", "voorraad"])
                 schrijver.writerows(history_rijen)
+        if history_pad and history_pad.exists():
+            schrijf_geschiedenis(history_pad, uit_pad.with_name("geschiedenis.json"), nu)
 
     uitvoer["_rapport"] = rapport
     return uitvoer
