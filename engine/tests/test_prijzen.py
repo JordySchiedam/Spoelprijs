@@ -129,7 +129,7 @@ class TestDraai(unittest.TestCase):
 class TestAutoCatalogus(unittest.TestCase):
     def test_herken(self):
         p = pz.herken_filament("eSUN PETG Black, 1.75 mm / 1000 g", "Filament", "eSUN", "Black")
-        self.assertEqual((p["material"], p["weight"], p["name"], p["colorName"], p["color"]), ("PETG", 1000, "PETG", "Black", "#1b1b1b"))
+        self.assertEqual((p["material"], p["weight"], p["name"], p["colorName"], p["color"]), ("PETG", 1000, "PETG", "Zwart", "#1b1b1b"))
         p = pz.herken_filament("3DJake ecoPLA Matt Black, 1.75 mm / 1000 g", "Filament", "3DJake", "Black")
         self.assertTrue(p["matte"])
         p = pz.herken_filament("SUNLU PLA+ Bundle 4x 1 kg, 1.75 mm", "Filament", "SUNLU", "Mixed")
