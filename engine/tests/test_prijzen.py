@@ -277,5 +277,16 @@ class TestGeschiedenis(unittest.TestCase):
             self.assertTrue((Path(d) / "geschiedenis.json").exists())
 
 
+class TestMerkEnNaam(unittest.TestCase):
+    def test_een_merk(self):
+        self.assertEqual({pz.merk_canon(m) for m in ("Esun", "eSun", "eSUN")}, {"eSUN"})
+
+    def test_zelfde_filament_twee_winkels(self):
+        a = pz.herken_filament("Esun 3D printer Filament ABS+ 1,75mm zwart 1kg", "", "Esun", "")
+        b = pz.herken_filament("ABS+ filament 1kg", "filament", "eSun", "Zwart")
+        self.assertEqual(a["name"], "ABS+")
+        self.assertEqual(pz.sleutel_van(a), pz.sleutel_van(b))
+
+
 if __name__ == "__main__":
     unittest.main()
