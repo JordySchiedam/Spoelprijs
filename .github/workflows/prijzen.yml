@@ -27,6 +27,9 @@ jobs:
           AWIN_CREALITY_FEED_URL: ${{ secrets.AWIN_CREALITY_FEED_URL }}
           DAISYCON_FEPSHOP_FEED_URL: ${{ secrets.DAISYCON_FEPSHOP_FEED_URL }}
           AMAZON_TAG: ${{ secrets.AMAZON_TAG }}
+          BOL_CLIENT_ID: ${{ secrets.BOL_CLIENT_ID }}
+          BOL_CLIENT_SECRET: ${{ secrets.BOL_CLIENT_SECRET }}
+          BOL_SITE_ID: ${{ secrets.BOL_SITE_ID }}
         run: python engine/prijzen.py
 
       - name: Opslaan als er iets veranderd is
