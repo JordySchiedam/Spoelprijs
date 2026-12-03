@@ -96,6 +96,19 @@ a { color: inherit; }
 .go:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 .go.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .go.ghost:hover { border-color: var(--ink); }
+.hist { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 8px; }
+.histhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.histtabs { display: inline-flex; gap: 4px; }
+.histtab { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.histtab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.histnote { margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
+.histgood { color: var(--good); font-weight: 600; }
+.histsvg { width: 100%; height: auto; display: block; }
+.hgrid { stroke: var(--line); stroke-dasharray: 3 4; }
+.hlab { font: 11px "IBM Plex Mono", monospace; fill: var(--muted); }
+.harea { fill: var(--accent-soft); }
+.hline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.hdot { fill: #fff; stroke: var(--accent); stroke-width: 1.6; }
 .amzline { margin: 12px 2px 2px; font-size: 13px; color: var(--muted); }
 .amz { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .amz:hover { text-decoration: underline; }
@@ -520,7 +533,8 @@ function start(data) {
           '<td><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
           (s.affiliate ? '<span class="ad">advertentielink</span>' : '') + '</td></tr>';
       }).join("") + '</tbody></table></div>' +
-      (a.offers.some(function (o) { return o.shop === "amazon"; }) ? '' : '<p class="amzline">' + amazonLink(p) + '</p>');
+      (a.offers.some(function (o) { return o.shop === "amazon"; }) ? '' : '<p class="amzline">' + amazonLink(p) + '</p>') +
+      '<div class="hist" data-hist="' + esc(p.id) + '"></div>';
     return '<article class="row' + (open ? " open" : "") + '" data-id="' + esc(p.id) + '">' +
       '<button type="button" class="head" aria-expanded="' + (open ? "true" : "false") + '">' + spool(p.color) +
       '<div><div class="pname">' + esc(p.brand) + ' ' + esc(p.name) + (rang === 0 && state.sort === "kg" ? '<span class="rank">#1</span>' : '') + '</div><div class="pmeta">' + meta + '</div></div>' +
@@ -561,6 +575,61 @@ function start(data) {
     Array.prototype.forEach.call($("list").querySelectorAll(".row > .head"), function (btn) {
       btn.addEventListener("click", function () { var id = btn.parentNode.dataset.id; state.open[id] = !state.open[id]; render(); });
     });
+    vulGeschiedenis();
+  }
+
+  // ---- Prijsgeschiedenis: wordt pas geladen als iemand een filament openklapt ----
+  var GESCH = null, gLaden = false, histDagen = 30;
+  function vulGeschiedenis() {
+    var vakken = $("list").querySelectorAll(".row.open .hist");
+    if (!vakken.length) return;
+    if (!GESCH) {
+      if (!gLaden && window.fetch && location.protocol !== "file:") {
+        gLaden = true;
+        fetch("geschiedenis.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { p: {} }; })
+          .catch(function () { return { p: {} }; }).then(function (d) { GESCH = d || { p: {} }; vulGeschiedenis(); });
+      }
+      Array.prototype.forEach.call(vakken, function (v) { v.innerHTML = '<p class="histnote">Prijsgeschiedenis laden…</p>'; });
+      return;
+    }
+    Array.prototype.forEach.call(vakken, function (v) { v.innerHTML = grafiek(GESCH.p[v.dataset.hist] || []); });
+    Array.prototype.forEach.call($("list").querySelectorAll(".histtab"), function (b) {
+      b.addEventListener("click", function () { histDagen = +b.dataset.d; vulGeschiedenis(); });
+    });
+  }
+  function dagStr(d) { return new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }); }
+  function grafiek(alle) {
+    var kop = '<div class="histhead"><strong>Prijsgeschiedenis</strong><span class="histtabs">' +
+      [30, 90].map(function (d) { return '<button type="button" class="histtab' + (d === histDagen ? " on" : "") + '" data-d="' + d + '">' + d + ' dagen</button>'; }).join("") + '</span></div>';
+    var eind = new Date(); eind.setHours(12, 0, 0, 0);
+    var begin = new Date(eind.getTime() - histDagen * 864e5);
+    var pt = alle.filter(function (x) { return new Date(x[0] + "T12:00:00") >= begin; });
+    if (pt.length < 2) {
+      return kop + '<p class="histnote">' + (alle.length ? "We houden de prijs bij sinds " + dagStr(alle[0][0]) + ". De grafiek verschijnt zodra er een paar dagen zijn." : "We houden de prijs vanaf nu dagelijks bij. De grafiek verschijnt over een paar dagen.") + '</p>';
+    }
+    var W = 600, H = 150, L = 54, R = 12, T = 12, B = 26;
+    var prijzen = pt.map(function (x) { return x[1]; });
+    var lo = Math.min.apply(null, prijzen), hi = Math.max.apply(null, prijzen);
+    var marge = Math.max((hi - lo) * 0.15, 0.5); var y0 = Math.max(0, lo - marge), y1 = hi + marge;
+    function X(d) { return L + (new Date(d + "T12:00:00") - begin) / (eind - begin) * (W - L - R); }
+    function Y(v) { return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); }
+    var lijn = "", vorigY = null;
+    pt.forEach(function (x, i) { var px = X(x[0]).toFixed(1), py = Y(x[1]).toFixed(1); lijn += i ? " L" + px + " " + vorigY + " L" + px + " " + py : "M" + px + " " + py; vorigY = py; });
+    var laatsteX = X(pt[pt.length - 1][0]).toFixed(1);
+    var vlak = lijn + " L" + laatsteX + " " + (H - B) + " L" + X(pt[0][0]).toFixed(1) + " " + (H - B) + " Z";
+    var laagste = pt.reduce(function (m, x) { return x[1] < m[1] ? x : m; }, pt[0]), nu = pt[pt.length - 1];
+    var svg = '<svg class="histsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Prijsverloop afgelopen ' + histDagen + ' dagen">' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(hi).toFixed(1) + '" y2="' + Y(hi).toFixed(1) + '" class="hgrid"/>' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(lo).toFixed(1) + '" y2="' + Y(lo).toFixed(1) + '" class="hgrid"/>' +
+      '<text x="' + (L - 8) + '" y="' + (Y(hi) + 4).toFixed(1) + '" class="hlab" text-anchor="end">' + eur.format(hi) + '</text>' +
+      (hi !== lo ? '<text x="' + (L - 8) + '" y="' + (Y(lo) + 4).toFixed(1) + '" class="hlab" text-anchor="end">' + eur.format(lo) + '</text>' : '') +
+      '<path d="' + vlak + '" class="harea"/><path d="' + lijn + '" class="hline"/>' +
+      pt.map(function (x) { return '<circle cx="' + X(x[0]).toFixed(1) + '" cy="' + Y(x[1]).toFixed(1) + '" r="3.2" class="hdot"><title>' + dagStr(x[0]) + ': ' + eur.format(x[1]) + ' bij ' + esc(shopNaam(x[2])) + '</title></circle>'; }).join("") +
+      '<text x="' + L + '" y="' + (H - 6) + '" class="hlab">' + dagStr(begin.toISOString().slice(0, 10)) + '</text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" class="hlab" text-anchor="end">vandaag</text></svg>';
+    var oordeel = nu[1] <= laagste[1] ? '<span class="histgood">Nu op de laagste prijs van de afgelopen ' + histDagen + ' dagen</span>' :
+      'Laagste in ' + histDagen + ' dagen: <strong class="num">' + eur.format(laagste[1]) + '</strong> bij ' + esc(shopNaam(laagste[2])) + ' (' + dagStr(laagste[0]) + ')';
+    return kop + '<p class="histnote">' + oordeel + ' · laagste prijs per dag, zonder verzendkosten</p>' + svg;
   }
 
   var upd = new Date(data.updated);
