@@ -288,5 +288,21 @@ class TestMerkEnNaam(unittest.TestCase):
         self.assertEqual(pz.sleutel_van(a), pz.sleutel_van(b))
 
 
+class TestPaginas(unittest.TestCase):
+    def test_paginas_en_sitemap(self):
+        sys.path.insert(0, str(Path(pz.__file__).parent))
+        import paginas
+        prods = [{"id": f"p{i}", "brand": "eSUN", "name": "PLA+", "material": "PLA", "colorName": k, "color": "#000000", "weight": 1000,
+                  "offers": [{"shop": "a", "price": 15 + i, "stock": True, "url": "https://a/x"}]} for i, k in enumerate(["Zwart", "Wit", "Grijs", "Rood", "Blauw"])]
+        data = {"updated": "2026-12-03T05:00:00+01:00", "shops": {"a": {"name": "Winkel A", "ship": 5, "freeFrom": None}}, "products": prods}
+        with tempfile.TemporaryDirectory() as d:
+            paden = paginas.maak_paginas(data, Path(d))
+            self.assertIn("/filament/pla/", paden)
+            self.assertIn("/merk/esun/pla/", paden)
+            pla = (Path(d) / "filament/pla/index.html").read_text(encoding="utf-8")
+            self.assertIn("€\u00a020,00", pla)  # 15 + 5 verzending per kilo
+            self.assertIn("https://spoelprijs.nl/merk/esun/", (Path(d) / "sitemap.xml").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

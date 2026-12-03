@@ -277,6 +277,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None
     if re.search(r"2[.,]85|3[.,]0+\s*mm|\b3\s*mm\b", laag):
         return None  # andere diameter
+    if re.search(r"random\s*colou?r|mystery|willekeurig|verrassing", laag):
+        return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
         return None
     gewicht = _gewicht_gram(titel)
@@ -866,6 +868,12 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
             tmp = uit_pad.with_suffix(".tmp")
             tmp.write_text(json.dumps(uitvoer, ensure_ascii=False, indent=1), encoding="utf-8")
             tmp.replace(uit_pad)
+            try:  # vaste pagina's voor Google (filament/, merk/, merken/, sitemap.xml)
+                sys.path.insert(0, str(HIER))
+                import paginas
+                rapport["paginas"] = len(paginas.maak_paginas(uitvoer, uit_pad.parent))
+            except Exception as e:  # noqa: BLE001 - pagina's mogen de prijzen nooit tegenhouden
+                rapport["paginas"] = f"mislukt: {e}"
         if history_pad and history_rijen:
             nieuw = not history_pad.exists()
             with history_pad.open("a", newline="", encoding="utf-8") as f:
@@ -896,6 +904,8 @@ def main(argv=None) -> int:
     print(f"Prijzen opgehaald: {r['ok']}  ·  oude prijs gebruikt: {r['oud']}  ·  producten: {len(res['products'])}")
     for k, v in r["feeds"].items():
         print(f"  {'catalogus' if winkels_cfg.get(k, {}).get('type') == 'catalogus' else 'feed'} {k}: {v}")
+    if r.get("paginas"):
+        print(f"  pagina's voor Google: {r['paginas']}")
     if r.get("auto"):
         print(f"  + {r['auto']} filamenten automatisch toegevoegd uit de feeds")
     # Meldingen over een ontbrekende feed samenvatten in één regel per winkel
