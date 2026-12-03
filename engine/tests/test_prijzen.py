@@ -265,5 +265,17 @@ class TestCatalogus(unittest.TestCase):
         self.assertIn("filamentz", bestaand[0]["winkels"])
 
 
+class TestGeschiedenis(unittest.TestCase):
+    def test_laagste_per_dag(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = Path(d) / "history.csv"
+            h.write_text("datum,product,winkel,prijs,voorraad\n"
+                         "2026-11-01,a,x,20.00,1\n2026-11-01,a,y,15.00,0\n2026-11-02,a,y,14.00,1\n"
+                         "2025-01-01,a,x,1.00,1\n", encoding="utf-8")
+            data = pz.schrijf_geschiedenis(h, Path(d) / "geschiedenis.json", datetime(2026, 12, 1, tzinfo=pz.TZ))
+            self.assertEqual(data["p"]["a"], [["2026-11-01", 20.0, "x"], ["2026-11-02", 14.0, "y"]])
+            self.assertTrue((Path(d) / "geschiedenis.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
