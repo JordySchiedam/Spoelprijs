@@ -31,7 +31,7 @@ HIER = Path(__file__).resolve().parent
 ROOT = HIER.parent
 BASIS = "https://spoelprijs.nl"
 SITE = json.loads((HIER / "config" / "site.json").read_text(encoding="utf-8")) if (HIER / "config" / "site.json").exists() else {}
-MAPPEN = ("filament", "merk", "merken")  # alleen deze mappen worden elke keer opnieuw gemaakt
+MAPPEN = ("filament", "merk", "merken", "gids")  # alleen deze mappen worden elke keer opnieuw gemaakt
 
 MATERIAAL_UITLEG = {
     "PLA": "PLA is het makkelijkste filament om mee te printen: weinig kromtrekken, geen verwarmd bed nodig en verkrijgbaar in de meeste kleuren. Ideaal voor decoratie, prototypes en bakjes zoals Gridfinity.",
@@ -116,6 +116,11 @@ td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace}td.p{white-spac
 .links a:hover,.go:hover{filter:brightness(.95)}
 .uitleg{background:var(--panel);border-radius:14px;padding:16px 20px;margin-top:26px;max-width:760px}
 @media (max-width:640px){td:nth-child(1),th:nth-child(1),td:nth-child(4),th:nth-child(4),td:nth-child(5),th:nth-child(5){display:none}td.p{min-width:0}th,td{padding:10px}}
+.artikel{max-width:900px}.artikel>p,.artikel>ul,.artikel>.lead{max-width:760px}.artikel p,.artikel li{font-size:17px;color:#2b3238}.artikel h2{margin-top:34px}
+.artikel table{font-size:15px}.tip{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0}
+.gidsen{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px}
+.gidsen a{display:block;border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink)}
+.gidsen a b{display:block;font:700 18px "Archivo",sans-serif;margin-bottom:4px}.gidsen a span{color:var(--muted);font-size:14px}
 footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;font-size:13px;color:var(--muted)}
 """
 
@@ -130,7 +135,7 @@ KOP = """<!DOCTYPE html>
 <style>{css}</style>
 <script type="application/ld+json">{ld}</script>
 </head><body>
-<header><div class="wrap"><a class="brand" href="/"><i></i>Spoelprijs</a><nav><a href="/">Alle filamenten vergelijken →</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="/"><i></i>Spoelprijs</a><nav><a href="/gids/" style="margin-right:18px">Gidsen</a><a href="/">Alle filamenten vergelijken →</a></nav></div></header>
 <main class="wrap">
 """
 
@@ -211,6 +216,148 @@ def feitjes(rs: list[dict], alle: list[dict]) -> str:
 
 def link_lijst(items: list[tuple[str, str]]) -> str:
     return '<div class="links">' + "".join(f'<a href="{esc(h)}">{esc(t)}</a>' for t, h in items) + "</div>"
+
+
+# ------------------------------------------------------------------------------------------
+# Gidsen: vaste tekst met een live prijsblok
+# ------------------------------------------------------------------------------------------
+
+def blok(producten: list[dict], shops: dict, materiaal=None, mat=None, shore=None, merk=None, gewicht=1000,
+         n=5, titel="", link="") -> str:
+    """Tabel met de goedkoopste filamenten die aan het filter voldoen."""
+    sel = [p for p in producten
+           if (materiaal is None or p["material"] == materiaal) and (mat is None or bool(p.get("matte")) == mat)
+           and (shore is None or p.get("shore") == shore) and (merk is None or p["brand"] == merk)
+           and (gewicht is None or p["weight"] == gewicht)]
+    rs = rijen(sel, shops)
+    if not rs:
+        return ""
+    kop = f'<h3 style="margin:26px 0 0">{esc(titel)}</h3>' if titel else ""
+    meer = f'<p><a href="{esc(link)}">Meer vergelijken →</a></p>' if link else ""
+    return kop + tabel(rs, shops, n) + meer
+
+
+def _pla_of_petg(b):
+    return """
+<p class="lead">PLA en PETG zijn samen goed voor het grootste deel van alles wat thuis geprint wordt. Ze lijken op elkaar, maar ze zijn voor verschillende dingen het beste.</p>
+<h2>Kort gezegd</h2>
+<ul>
+<li><b>Kies PLA</b> voor decoratie, prototypes, bakjes, figuren en alles wat binnen blijft. Het print het makkelijkst en het mooiste.</li>
+<li><b>Kies PETG</b> voor onderdelen die sterk moeten zijn, iets moeten kunnen buigen, of in de zon, de auto of buiten komen.</li>
+</ul>
+<h2>De verschillen</h2>
+<div class="tablewrap"><table><thead><tr><th></th><th>PLA</th><th>PETG</th></tr></thead><tbody>
+<tr><td>Printgemak</td><td>Heel makkelijk</td><td>Makkelijk, iets meer draadjes</td></tr>
+<tr><td>Sterkte</td><td>Stijf maar bros</td><td>Taaier, breekt minder snel</td></tr>
+<tr><td>Hittebestendig</td><td>Tot ongeveer 55 °C</td><td>Tot ongeveer 75 °C</td></tr>
+<tr><td>Buiten / UV</td><td>Matig</td><td>Redelijk</td></tr>
+<tr><td>Nozzle (richtwaarde)</td><td>190–220 °C</td><td>230–250 °C</td></tr>
+<tr><td>Printbed (richtwaarde)</td><td>50–60 °C</td><td>70–85 °C</td></tr>
+</tbody></table></div>
+<p class="tip">Houd altijd de temperaturen op de spoel of de website van het merk aan; die verschillen per filament.</p>
+<h2>Wat kost het?</h2><p>De goedkoopste rollen van 1 kg van vandaag, inclusief verzendkosten:</p>
+""" + b(materiaal="PLA", titel="Goedkoopste PLA (1 kg)", link="/filament/pla/") + b(materiaal="PETG", titel="Goedkoopste PETG (1 kg)", link="/filament/petg/")
+
+
+def _gridfinity(b):
+    return """
+<p class="lead">Gridfinity is een systeem van modulaire opbergbakjes op een raster van 42 mm. Je print een basisplaat en zoveel bakjes als je wilt, voor gereedschap, schroeven of kantoorspullen.</p>
+<h2>Welk filament?</h2>
+<p><b>PLA is voor bijna iedereen de beste keuze.</b> Het print snel en strak, de bakjes passen precies en het is het goedkoopst per kilo. Gridfinity-bakjes zijn niet zwaar belast, dus de extra sterkte van PETG heb je meestal niet nodig.</p>
+<ul>
+<li><b>PLA</b>: voor lades, gereedschapskisten en bureau. De standaard.</li>
+<li><b>PETG</b>: als de bakjes in een warme schuur, bus of zolder staan, of als ze vaak hard gebruikt worden.</li>
+<li><b>Mat PLA</b>: verbergt laaglijnen, waardoor grote bakjes er netter uitzien.</li>
+</ul>
+<h2>Tips</h2>
+<ul>
+<li>Een laaghoogte van 0,2 mm is meer dan genoeg; bakjes hoeven niet superfijn.</li>
+<li>Kies één of twee vaste kleuren, dan oogt een volle lade rustig. Of geef elk soort onderdeel een eigen kleur.</li>
+<li>Bakjes zijn licht: uit een rol van 1 kg haal je er al snel tientallen, afhankelijk van de maat.</li>
+</ul>
+<h2>Goedkoopste filament voor Gridfinity</h2>
+""" + b(materiaal="PLA", titel="Goedkoopste PLA (1 kg)", n=8, link="/filament/pla/") + b(materiaal="PLA", mat=True, titel="Goedkoopste mat PLA (1 kg)", link="/filament/mat/")
+
+
+def _tpu(b):
+    return """
+<p class="lead">Een telefoonhoesje moet buigen, klappen opvangen en toch zijn vorm houden. Daarvoor gebruik je flexibel filament: TPU.</p>
+<h2>Welke hardheid?</h2>
+<p>De hardheid van TPU staat als Shore-waarde op de spoel. <b>95A is de beste keuze voor hoesjes</b>: stevig genoeg om strak om de telefoon te zitten, flexibel genoeg om hem erin te klikken. Zachter TPU (85A of 90A) voelt rubberachtiger maar is lastiger te printen.</p>
+<h2>Zo print je TPU</h2>
+<ul>
+<li><b>Langzaam</b>: begin rond 20–40 mm/s. Er bestaan ook "high speed" TPU's die sneller kunnen.</li>
+<li><b>Weinig of geen retractie</b>: flexibel filament kan anders vastlopen in de extruder.</li>
+<li><b>Droog</b>: TPU trekt vocht aan. Een natte spoel geeft draadjes en belletjes; droog hem zo nodig eerst.</li>
+<li>Print het hoesje met de achterkant op het bed, dan heb je weinig of geen support nodig.</li>
+</ul>
+<p class="tip">Lees ook <a href="/gids/filament-drogen/">filament drogen</a>: bij TPU maakt het een groot verschil.</p>
+<h2>Goedkoopste TPU 95A</h2>
+""" + b(materiaal="TPU", shore="95A", gewicht=None, n=8, link="/filament/tpu/") + "<h2>Alle TPU</h2>" + b(materiaal="TPU", gewicht=None, link="/filament/tpu/")
+
+
+def _snapmaker_u1(b):
+    return """
+<p class="lead">De Snapmaker U1 is een printer met meerdere printkoppen, waardoor je in meerdere kleuren of materialen tegelijk kunt printen zonder veel afval. Welk filament werkt er goed mee?</p>
+<h2>Elk merk 1,75 mm werkt</h2>
+<p>De U1 gebruikt gewoon filament van 1,75 mm. Je bent dus niet gebonden aan Snapmaker-spoelen. Het eigen filament van Snapmaker heeft wel een RFID-chip, waardoor de printer type en kleur automatisch herkent. Bij andere merken stel je dat zelf in de slicer in.</p>
+<h2>Welk materiaal?</h2>
+<ul>
+<li><b>PLA</b>: voor het meeste werk en meerkleurenprints. Het makkelijkst en het goedkoopst.</li>
+<li><b>PETG</b>: voor sterkere en hittebestendige onderdelen.</li>
+<li><b>TPU 95A</b>: voor flexibele dingen zoals hoesjes en dempers. Print langzaam.</li>
+<li><b>ABS en ASA</b>: printen het best in een afgesloten printer; zonder afdekking krijg je sneller kromtrekken.</li>
+</ul>
+<p class="tip">Print je in meerdere kleuren, kies dan per kleur hetzelfde type filament (bijvoorbeeld allemaal PLA). Dan hechten de lagen goed en zijn de instellingen gelijk.</p>
+<h2>Snapmaker-filament (met RFID)</h2>
+""" + b(merk="Snapmaker", gewicht=None, n=8, link="/merk/snapmaker/") + "<h2>Goedkoopste PLA van alle merken</h2>" + b(materiaal="PLA", link="/filament/pla/")
+
+
+def _drogen(b):
+    return """
+<p class="lead">Filament trekt vocht uit de lucht. Na een tijdje open op de printer krijg je daardoor draadjes, knappende geluidjes, een ruw oppervlak en zwakkere prints. Drogen lost dat op.</p>
+<h2>Wanneer drogen?</h2>
+<ul>
+<li>Als je knapperige geluidjes hoort tijdens het printen, of stoom of belletjes ziet.</li>
+<li>Bij veel meer draadjes (stringing) dan normaal.</li>
+<li>Bij TPU, nylon (PA) en PETG eigenlijk altijd als de spoel een tijd open heeft gelegen.</li>
+</ul>
+<h2>Richtwaarden</h2>
+<div class="tablewrap"><table><thead><tr><th>Materiaal</th><th>Temperatuur</th><th>Tijd</th></tr></thead><tbody>
+<tr><td>PLA</td><td>45–55 °C</td><td>4–6 uur</td></tr>
+<tr><td>PETG</td><td>60–65 °C</td><td>4–6 uur</td></tr>
+<tr><td>TPU</td><td>50–55 °C</td><td>4–8 uur</td></tr>
+<tr><td>ABS / ASA</td><td>60–80 °C</td><td>4–6 uur</td></tr>
+<tr><td>Nylon (PA)</td><td>70–80 °C</td><td>8–12 uur</td></tr>
+</tbody></table></div>
+<p class="tip">Dit zijn richtwaarden. Kijk altijd op de spoel of de site van het merk, en ga nooit boven de verwekingstemperatuur: PLA wordt al zacht rond 55–60 °C.</p>
+<h2>Hoe?</h2>
+<ul>
+<li><b>Filamentdroger</b>: het makkelijkst; sommige kun je ook tijdens het printen gebruiken.</li>
+<li><b>Oven</b>: kan, maar veel ovens zijn op lage temperaturen onnauwkeurig. Controleer met een thermometer en blijf erbij.</li>
+<li><b>Bewaren</b>: een afsluitbare bak of zak met silicagel voorkomt dat je vaak hoeft te drogen.</li>
+</ul>
+<h2>Meer lezen</h2>
+"""
+
+
+GIDSEN = [
+    {"slug": "pla-of-petg", "kort": "PLA of PETG?", "titel": "PLA of PETG: welk filament kies je?",
+     "beschrijving": "De verschillen tussen PLA en PETG in sterkte, hittebestendigheid en printgemak, met de goedkoopste rollen van vandaag.",
+     "inhoud": _pla_of_petg},
+    {"slug": "filament-voor-gridfinity", "kort": "Filament voor Gridfinity", "titel": "Het beste filament voor Gridfinity en opbergbakjes",
+     "beschrijving": "Welk filament je gebruikt voor Gridfinity-bakjes, met tips en de goedkoopste PLA per kilo.",
+     "inhoud": _gridfinity},
+    {"slug": "tpu-telefoonhoesje", "kort": "TPU voor telefoonhoesjes", "titel": "Telefoonhoesje printen: welk TPU-filament?",
+     "beschrijving": "Waarom TPU 95A het beste is voor telefoonhoesjes, hoe je het print en waar het het goedkoopst is.",
+     "inhoud": _tpu},
+    {"slug": "filament-snapmaker-u1", "kort": "Filament voor de Snapmaker U1", "titel": "Welk filament voor de Snapmaker U1?",
+     "beschrijving": "Welke filamenten goed werken op de Snapmaker U1, wat RFID-spoelen doen en de goedkoopste opties.",
+     "inhoud": _snapmaker_u1},
+    {"slug": "filament-drogen", "kort": "Filament drogen", "titel": "Filament drogen: wanneer, hoe heet en hoe lang",
+     "beschrijving": "Herken vochtig filament en droog het goed: temperaturen en tijden voor PLA, PETG, TPU, ABS en nylon.",
+     "inhoud": _drogen},
+]
 
 
 # ------------------------------------------------------------------------------------------
@@ -325,7 +472,26 @@ def maak_paginas(data: dict, root: Path = ROOT) -> list[str]:
                                f"{len(merken)} filamentmerken vergeleken op prijs per kilo inclusief verzendkosten.",
                                [("Home", "/"), ("Merken", "/merken/")], body, [], datum))
 
-    # 4. sitemap
+    # 4. gidsen
+    for g in GIDSEN:
+        pad = f"/gids/{g['slug']}/"
+        body = (f'<article class="artikel"><h1>{esc(g["titel"])}</h1>'
+                + g["inhoud"](lambda **f: blok(producten, shops, **f))
+                + '<h2>Meer gidsen</h2>' + link_lijst([(x["kort"], f"/gids/{x['slug']}/") for x in GIDSEN if x is not g])
+                + "</article>")
+        schrijf(pad, pagina(pad, f"{g['titel']} | Spoelprijs", g["beschrijving"],
+                            [("Home", "/"), ("Gidsen", "/gids/"), (g["kort"], pad)], body,
+                            [{"@context": "https://schema.org", "@type": "Article", "headline": g["titel"],
+                              "description": g["beschrijving"], "dateModified": nu.date().isoformat(),
+                              "author": {"@type": "Organization", "name": "Spoelprijs"}}], datum))
+    body = ('<h1>Gidsen</h1><p class="lead">Praktische uitleg over 3D-printer filament, met de actuele laagste prijzen erbij.</p><div class="gidsen">'
+            + "".join(f'<a href="/gids/{g["slug"]}/"><b>{esc(g["kort"])}</b><span>{esc(g["beschrijving"])}</span></a>' for g in GIDSEN)
+            + '</div>')
+    schrijf("/gids/", pagina("/gids/", "Filament gidsen: PLA, PETG, TPU en meer | Spoelprijs",
+                             "Uitleg over het kiezen, gebruiken en drogen van 3D-printer filament, met actuele prijzen.",
+                             [("Home", "/"), ("Gidsen", "/gids/")], body, [], datum))
+
+    # 5. sitemap
     lastmod = nu.date().isoformat()
     urls = ["/"] + paden
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

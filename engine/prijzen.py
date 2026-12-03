@@ -321,6 +321,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
             naam = re.sub(r"\b" + re.escape(gevonden) + r"\b", " ", naam, flags=re.I)
             naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
+    naam = re.sub(r"\s*\([^)]*$", "", naam)  # afgebroken "(..." aan het eind
     naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–"))
     kleurnaam = kleur_nl(kleurnaam)
     p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
