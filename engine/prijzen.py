@@ -199,13 +199,33 @@ KLEUREN = [  # (zoekwoorden, hex) — voor het spoeltje op de site
     (("transparant", "transparent", "clear", "natural", "naturel", "neutraal"), "#d9e6ea"),
     (("zwart", "black", "charcoal", "jet"), "#1b1b1b"),
     (("wit", "white", "ivory", "bone"), "#f2f2ef"),
-    (("grijs", "grey", "gray", "silver", "zilver", "antraciet", "anthracite"), "#8d9196"),
+    (("grijs", "grey", "gray", "silver", "zilver", "antraciet", "anthracite", "donkergrijs", "lichtgrijs"), "#8d9196"),
     (("rood", "red"), "#d23b2f"), (("oranje", "orange"), "#ef7d22"),
-    (("geel", "yellow"), "#f2c230"), (("groen", "green", "olive"), "#3c9a4a"),
-    (("blauw", "blue", "navy", "teal", "cyan"), "#2f6fd6"), (("paars", "purple", "violet", "lavender"), "#7d4fc4"),
+    (("geel", "yellow"), "#f2c230"), (("groen", "green", "olive", "lime", "limegroen", "mint"), "#3c9a4a"),
+    (("blauw", "blue", "navy", "teal", "cyan", "cyaan", "donkerblauw", "lichtblauw", "turkoois", "turquoise"), "#2f6fd6"), (("paars", "purple", "violet", "lavender"), "#7d4fc4"),
     (("roze", "pink", "magenta"), "#e86aa6"), (("bruin", "brown", "wood", "coffee", "beige", "skin"), "#8a5a3b"),
     (("goud", "gold", "brons", "bronze", "copper", "koper"), "#c49a3a"),
+    (("regenboog", "rainbow", "multicolor", "multikleur"), "#c27ad1"),
 ]
+
+# Eén schrijfwijze per merk, zodat "Esun", "eSun" en "eSUN" één merk worden
+MERKEN = {
+    "esun": "eSUN", "sunlu": "SUNLU", "polymaker": "Polymaker", "elegoo": "Elegoo", "creality": "Creality",
+    "crealityeu": "Creality", "bambulab": "Bambu Lab", "bambu": "Bambu Lab", "prusament": "Prusament",
+    "prusa": "Prusament", "fiberlogy": "Fiberlogy", "colorfabb": "colorFabb", "real": "REAL", "realfilament": "REAL",
+    "fill3d": "Fill 3D", "snapmaker": "Snapmaker", "flashforge": "Flashforge", "kexcelled": "Kexcelled",
+    "3djake": "3DJake", "1233d": "123-3D", "spectrum": "Spectrum", "verbatim": "Verbatim", "tm3d": "TM3D",
+    "anycubic": "Anycubic", "geeetech": "Geeetech", "jayo": "JAYO", "overture": "Overture", "fillamentum": "Fillamentum",
+    "extrudr": "Extrudr", "azurefilm": "AzureFilm", "dremel": "Dremel", "dremeldigilab": "Dremel", "filamentz": "Filamentz",
+}
+
+
+def merk_canon(merk: str) -> str:
+    merk = (merk or "").strip()
+    sleutel = re.sub(r"[^a-z0-9]", "", merk.lower())
+    if sleutel in MERKEN:
+        return MERKEN[sleutel]
+    return merk.title() if merk.islower() or merk.isupper() and len(merk) > 4 else merk
 
 
 def _gewicht_gram(tekst: str) -> int | None:
@@ -244,11 +264,17 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     zoek = (kleurnaam or titel).lower()
     hex_ = next((h for woorden, h in KLEUREN if any(w in zoek for w in woorden)), "#9aa0a6")
 
-    naam = titel.split(",")[0]
-    naam = re.sub(r"^\s*(3d[\s-]*)?(printer[\s-]*)?filament\s+", "", naam, flags=re.I)
-    if merk:
-        naam = re.sub(r"(?<![\w])" + re.escape(merk) + r"(?![\w])", " ", naam, flags=re.I)
+    # "Silk - Cyaan" als kleur: het eerste deel hoort bij de naam
+    extra = ""
+    if " - " in kleurnaam:
+        extra, kleurnaam = [x.strip() for x in kleurnaam.split(" - ", 1)]
+    naam = re.split(r",(?!\d)", titel)[0]
+    for m in {merk, merk_canon(merk)} - {""}:
+        naam = re.sub(r"(?<![\w])" + re.escape(m) + r"(?![\w])", " ", naam, flags=re.I)
     naam = re.sub(r"\b1[.,]75\s*mm\b|\d+(?:[.,]\d+)?\s*(kg|g)\b|/", " ", naam, flags=re.I)
+    naam = re.sub(r"\b(3d[\s-]*)?(printer[\s-]*)?filament\b|\b3d[\s-]*printer\b", " ", naam, flags=re.I)
+    if extra and extra.lower() not in naam.lower():
+        naam = f"{naam} {extra}"
     if kleurnaam:
         naam = re.sub(re.escape(kleurnaam) + r"\s*$", "", naam.strip(), flags=re.I)
     naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
@@ -260,7 +286,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
             naam = re.sub(r"\b" + re.escape(gevonden) + r"\b", " ", naam, flags=re.I)
             naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
-    p = {"brand": merk or titel.split()[0], "name": naam, "material": materiaal,
+    p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
          "color": hex_, "colorName": kleurnaam, "weight": gewicht}
     if mat:
         p["matte"] = True
@@ -701,6 +727,9 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
             rapport["feeds"][sleutel] = samenvatting
         except Exception as e:  # noqa: BLE001
             rapport["feeds"][sleutel] = f"mislukt: {e}"
+
+    for prod in producten:
+        prod["brand"] = merk_canon(prod.get("brand", ""))
 
     # Catalogusproducten met een EAN ook vergelijken bij elke feed waarin dat EAN voorkomt
     for prod in producten:
