@@ -219,7 +219,7 @@ KLEUREN = [  # (zoekwoorden, hex) — voor het spoeltje op de site
 # Eén schrijfwijze per merk, zodat "Esun", "eSun" en "eSUN" één merk worden
 MERKEN = {
     "esun": "eSUN", "sunlu": "SUNLU", "polymaker": "Polymaker", "elegoo": "Elegoo", "creality": "Creality",
-    "crealityeu": "Creality", "bambulab": "Bambu Lab", "bambu": "Bambu Lab", "prusament": "Prusament",
+    "crealityeu": "Creality", "creality3d": "Creality", "crealityofficial": "Creality", "bambulab": "Bambu Lab", "bambu": "Bambu Lab", "prusament": "Prusament",
     "prusa": "Prusament", "fiberlogy": "Fiberlogy", "colorfabb": "colorFabb", "real": "REAL", "realfilament": "REAL",
     "fill3d": "Fill 3D", "snapmaker": "Snapmaker", "flashforge": "Flashforge", "kexcelled": "Kexcelled",
     "3djake": "3DJake", "1233d": "123-3D", "spectrum": "Spectrum", "verbatim": "Verbatim", "tm3d": "TM3D",
