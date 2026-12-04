@@ -151,11 +151,17 @@ class Ophaler:
 def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
     """Leest een CSV-feed en geeft {sleutel: aanbieding} terug, per EAN én per winkel-ID."""
     tekst = ruw.decode("utf-8-sig", "replace")
-    try:
-        dialect = csv.Sniffer().sniff(tekst[:5000], delimiters=",;|\t")
-    except csv.Error:
-        dialect = csv.excel
-    rijen = csv.DictReader(io.StringIO(tekst), dialect=dialect)
+    # losse \r-tekens in omschrijvingen (bijv. bij Coolblue) breken de csv-lezer
+    tekst = tekst.replace("\r\n", "\n").replace("\r", " ")
+    kop = tekst.split("\n", 1)[0]
+    if kop.count(",") > max(kop.count(";"), kop.count("|"), kop.count("\t")):
+        dialect = csv.excel  # Awin en Daisycon: gewone komma-csv met aanhalingstekens
+    else:
+        try:
+            dialect = csv.Sniffer().sniff(tekst[:5000], delimiters=",;|\t")
+        except csv.Error:
+            dialect = csv.excel
+    rijen = csv.DictReader(io.StringIO(tekst, newline=""), dialect=dialect)
     index: dict[str, dict] = {}
     for rij in rijen:
         prijs = parse_prijs(rij.get(kolommen.get("prijs", ""), ""))
