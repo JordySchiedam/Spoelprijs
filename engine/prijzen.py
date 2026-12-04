@@ -176,6 +176,7 @@ def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
             "brand": (rij.get(kolommen.get("merk", ""), "") or "").strip(),
             "kleur": (rij.get(kolommen.get("kleur", ""), "") or "").strip(),
             "categorie": (rij.get(kolommen.get("categorie", ""), "") or "").strip(),
+            "omschrijving": (rij.get(kolommen.get("omschrijving", ""), "") or "")[:600],
         }
         for veld in ("ean", "id"):
             k = kolommen.get(veld)
@@ -270,7 +271,7 @@ def _gewicht_gram(tekst: str) -> int | None:
     return int(round(g)) if 100 <= g <= 10000 else None
 
 
-def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str = "") -> dict | None:
+def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str = "", extra: str = "") -> dict | None:
     """Maakt van een feedregel een productbeschrijving, of None als het geen 1,75 mm-filamentrol is."""
     tekst = f"{titel} {categorie}"
     laag = tekst.lower()
@@ -282,7 +283,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
         return None
-    gewicht = _gewicht_gram(titel)
+    gewicht = _gewicht_gram(titel) or (_gewicht_gram(extra) if extra else None)  # extra: omschrijving uit de feed
     if not gewicht:
         return None
     materiaal = next((m for patroon, m in MATERIALEN if re.search(patroon, titel, re.I)), None)
@@ -367,7 +368,7 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             ean = a.get("ean", "").lstrip("0")
             if ean and ean in gezien:
                 continue
-            p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""))
+            p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), a.get("omschrijving", ""))
             if not p:
                 continue
             sl = sleutel_van(p)

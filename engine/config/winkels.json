@@ -236,5 +236,31 @@
     "verzending": 2.99,
     "gratis_vanaf": 25,
     "_opmerking": "Marketing Catalog API van bol (geen scraping). Secrets: BOL_CLIENT_ID, BOL_CLIENT_SECRET, BOL_SITE_ID. Verzending: schatting (gratis vanaf €25 bij bol zelf; partners kunnen afwijken)."
+  },
+  "coolblue": {
+    "naam": "Coolblue",
+    "type": "feed",
+    "affiliate": true,
+    "feed_env": "AWIN_COOLBLUE_FEED_URL",
+    "feed_is_affiliate": true,
+    "kolommen": {
+      "ean": "ean",
+      "id": "merchant_product_id",
+      "naam": "product_name",
+      "prijs": "search_price",
+      "voorraad": "in_stock",
+      "url": "aw_deep_link",
+      "verzending": "delivery_cost",
+      "merk": "brand_name",
+      "kleur": "colour",
+      "categorie": "merchant_category",
+      "valuta": "currency",
+      "omschrijving": "description"
+    },
+    "verzending": 0,
+    "gratis_vanaf": 0,
+    "auto_catalogus": true,
+    "auto_max": 400,
+    "_opmerking": "Awin-adverteerder 85161 (Coolblue NL), volledige NL-feed. Normale verzending is altijd gratis (algemene voorwaarden Coolblue)."
   }
 }
