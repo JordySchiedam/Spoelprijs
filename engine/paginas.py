@@ -191,17 +191,14 @@ def tabel(rs: list[dict], shops: dict, max_rijen: int = 25) -> str:
 
 
 def itemlist(rs: list[dict], max_rijen: int = 25) -> dict:
+    """Eenvoudige lijst voor Google. Bewust zonder Product/Offer-opmaak: wij verkopen niets zelf,
+    en Product-opmaak laat Google ons als winkel beoordelen (afbeelding, retourbeleid, verzending)."""
     return {
         "@context": "https://schema.org", "@type": "ItemList",
         "itemListElement": [{
             "@type": "ListItem", "position": i + 1,
-            "item": {
-                "@type": "Product", "name": f'{r["p"]["brand"]} {r["p"]["name"]} {r["p"].get("colorName", "")} {gewicht(r["p"]["weight"])}'.strip(),
-                "brand": {"@type": "Brand", "name": r["p"]["brand"]},
-                **({"gtin13": r["p"]["ean"]} if r["p"].get("ean") and len(r["p"]["ean"]) == 13 else {}),
-                "offers": {"@type": "Offer", "price": f'{r["o"]["price"]:.2f}', "priceCurrency": "EUR",
-                           "availability": "https://schema.org/InStock", "url": r["o"].get("url") or BASIS},
-            },
+            "name": f'{r["p"]["brand"]} {r["p"]["name"]} {r["p"].get("colorName", "")} {gewicht(r["p"]["weight"])}'.strip(),
+            "url": r["o"].get("url") or BASIS,
         } for i, r in enumerate(rs[:max_rijen])],
     }
 
