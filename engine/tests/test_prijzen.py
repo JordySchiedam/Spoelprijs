@@ -330,5 +330,17 @@ class TestBol(unittest.TestCase):
         self.assertIn("s=12345", pz.affiliate_url("https://www.bol.com/nl/nl/p/x/1/", w))
 
 
+class TestRommeligeFeed(unittest.TestCase):
+    def test_cr_in_omschrijving(self):
+        ruw = ('ean,product_name,search_price,description,currency\n'
+               '8711111111111,Creality Hyper PLA Filament Wit,19.99,"Mooi\rfilament\r\nvan 1 kg",EUR\n'
+               '8711111111112,Creality Hyper PETG Filament Zwart,21.99,Zonder aanhalingstekens\rmaar met CR,EUR\n').encode()
+        idx = pz.lees_feed(ruw, {"ean": "ean", "naam": "product_name", "prijs": "search_price", "omschrijving": "description", "valuta": "currency"})
+        self.assertIn("ean:8711111111111", idx)
+        self.assertIn("ean:8711111111112", idx)
+        a = idx["ean:8711111111111"]
+        self.assertEqual(pz.herken_filament(a["title"], "", "", "", a["omschrijving"])["weight"], 1000)
+
+
 if __name__ == "__main__":
     unittest.main()
