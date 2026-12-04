@@ -265,6 +265,8 @@ def merk_canon(merk: str) -> str:
 
 def _gewicht_gram(tekst: str) -> int | None:
     t = tekst.lower().replace(",", ".")
+    t = re.sub(r"\bkilogram\b|\bkilo\b", "kg", t)
+    t = re.sub(r"\bgrams?\b|\bgram\b", "g", t)
     m = re.search(r"(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", t)
     if m:
         n, w, eenheid = int(m.group(1)), float(m.group(2)), m.group(3)
@@ -374,7 +376,11 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             ean = a.get("ean", "").lstrip("0")
             if ean and ean in gezien:
                 continue
-            p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), a.get("omschrijving", ""))
+            extra = a.get("omschrijving", "")
+            std = winkels.get(sleutel, {}).get("standaard_gewicht")
+            if std and not _gewicht_gram(a.get("title", "")) and not _gewicht_gram(extra):
+                extra = f"{std} g"  # winkel zet het gewicht nergens in de feed (Coolblue: bijna altijd 1 kg)
+            p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), extra)
             if not p:
                 continue
             sl = sleutel_van(p)

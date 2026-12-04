@@ -261,6 +261,7 @@
     "gratis_vanaf": 0,
     "auto_catalogus": true,
     "auto_max": 400,
-    "_opmerking": "Awin-adverteerder 85161 (Coolblue NL), volledige NL-feed. Normale verzending is altijd gratis (algemene voorwaarden Coolblue)."
+    "_opmerking": "Awin-adverteerder 85161 (Coolblue NL), volledige NL-feed. Normale verzending is altijd gratis (algemene voorwaarden Coolblue). Coolblue zet het gewicht niet in de feed; zonder gewicht in titel/omschrijving wordt 1 kg aangenomen.",
+    "standaard_gewicht": 1000
   }
 }

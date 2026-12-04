@@ -342,5 +342,16 @@ class TestRommeligeFeed(unittest.TestCase):
         self.assertEqual(pz.herken_filament(a["title"], "", "", "", a["omschrijving"])["weight"], 1000)
 
 
+class TestStandaardGewicht(unittest.TestCase):
+    def test_coolblue_zonder_gewicht(self):
+        ruw = ('ean,product_name,search_price,description,currency,merchant_category\n'
+               '6971636403999,Creality Hyper PETG Filament Wit,21.99,Sterk en temperatuurbestendig,EUR,3D filamenten\n').encode()
+        kol = {"ean": "ean", "naam": "product_name", "prijs": "search_price", "omschrijving": "description", "valuta": "currency", "categorie": "merchant_category"}
+        idx = pz.lees_feed(ruw, kol)
+        nieuw = pz.auto_producten({"coolblue": idx}, {"coolblue": {"auto_catalogus": True, "standaard_gewicht": 1000}}, [])
+        self.assertEqual([(p["name"], p["weight"]) for p in nieuw], [("Hyper PETG", 1000)])
+        self.assertEqual(pz._gewicht_gram("spoel van 750 gram"), 750)
+
+
 if __name__ == "__main__":
     unittest.main()
