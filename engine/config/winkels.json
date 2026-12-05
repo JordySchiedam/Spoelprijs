@@ -71,7 +71,9 @@
     "type": "html",
     "affiliate": false,
     "verzending": 6.99,
-    "gratis_vanaf": null
+    "gratis_vanaf": null,
+    "actief": false,
+    "_opmerking": "Uit: Proshop blokkeert de servers van GitHub (HTTP 403)."
   },
   "123-3d": {
     "naam": "123-3D",
