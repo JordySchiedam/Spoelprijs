@@ -457,5 +457,16 @@ class TestNieuweWinkels(unittest.TestCase):
         self.assertIn("ean:5903175657015", idx)
 
 
+class TestPriceSpecification(unittest.TestCase):
+    def test_woocommerce_lijst(self):
+        html = """<script type="application/ld+json">{"@context":"https://schema.org/","@type":"Product","name":"Polymaker HT-PLA Pro rood 1,75 mm 1 kg","gtin13":"6938936718666","offers":[{"@type":"Offer","priceSpecification":[{"@type":"UnitPriceSpecification","price":"20.50","priceCurrency":"EUR","valueAddedTaxIncluded":true}],"availability":"https://schema.org/InStock","url":"https://nozzlelab.eu/product/x/"}]}</script>"""
+        idx = {}
+        pz._uit_jsonld(html, "https://nozzlelab.eu/product/x/", {"categorie_extra": "filament"}, idx)
+        a = idx["ean:6938936718666"]
+        self.assertEqual((a["price"], a["stock"]), (20.5, True))
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual((p["brand"], p["material"], p["weight"], p["colorName"]), ("Polymaker", "PLA", 1000, "Rood"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -473,10 +473,14 @@ def _aanbiedingen(product: dict):
         if o.get("@type") == "AggregateOffer" and "price" not in o:
             yield {"price": o.get("lowPrice"), "availability": o.get("availability")}
         else:
-            prijs = o.get("price")
-            if prijs is None and isinstance(o.get("priceSpecification"), dict):
-                prijs = o["priceSpecification"].get("price")
-            yield {"price": prijs, "availability": o.get("availability"), "currency": o.get("priceCurrency")}
+            prijs, munt = o.get("price"), o.get("priceCurrency")
+            spec = o.get("priceSpecification")
+            if prijs is None and spec:  # WooCommerce: priceSpecification als object of lijst
+                specs = spec if isinstance(spec, list) else [spec]
+                s0 = next((x for x in specs if isinstance(x, dict) and x.get("price") is not None), None)
+                if s0:
+                    prijs, munt = s0.get("price"), munt or s0.get("priceCurrency")
+            yield {"price": prijs, "availability": o.get("availability"), "currency": munt}
 
 
 def lees_pagina(html: str, ean: str | None = None) -> dict:
