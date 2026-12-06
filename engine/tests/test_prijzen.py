@@ -470,3 +470,23 @@ class TestPriceSpecification(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestWooStore(unittest.TestCase):
+    def test_store_api(self):
+        import json as _j
+        data = [{"name": "Polymaker HT-PLA Pro rood 1,75 mm 1 kg", "permalink": "https://x/p/", "sku": "1", "is_in_stock": True,
+                 "prices": {"price": "2050", "currency_code": "EUR", "currency_minor_unit": 2}, "categories": [{"name": "PLA"}]}]
+
+        class F:
+            def haal(self, url):
+                return _j.dumps(data if "page=1" in url else []).encode()
+        idx = pz._woo_store({"url": "https://x", "categorie_extra": "filament"}, F())
+        self.assertEqual(idx["sleutel:polymaker|htplapro|rood|1000"]["price"], 20.5)
+
+    def test_store_api_leeg_is_fout(self):
+        class F:
+            def haal(self, url):
+                return b"<html>blocked</html>"
+        with self.assertRaises(ValueError):
+            pz._woo_store({"url": "https://x"}, F())

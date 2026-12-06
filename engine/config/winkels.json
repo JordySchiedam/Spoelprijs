@@ -460,19 +460,16 @@
   "nozzlelab": {
     "naam": "NozzleLab",
     "type": "catalogus",
-    "methode": "sitemap",
-    "pagina_type": "woocommerce",
+    "methode": "woo_store",
     "affiliate": false,
-    "sitemap": "https://nozzlelab.eu/sitemaps.xml",
-    "sitemap_filter": "product-sitemap",
-    "url_filter": "nozzlelab\\.eu/product/[^/]*(filament|pla|petg|abs|asa|tpu|pa-|pc-|pet-)",
-    "url_uitsluiten": "resin|nozzle|bundle|set-|sample",
     "categorie_extra": "filament",
     "auto_catalogus": true,
-    "max_paginas": 800,
     "verzending": 5.95,
     "gratis_vanaf": null,
     "land": "NL",
-    "_opmerking": "Nieuwe Nederlandse webshop (Den Haag, december 2026), WooCommerce met JSON-LD (prijs in priceSpecification, incl. btw, EAN). Merk komt uit de productnaam. Verzendkosten niet op de site gevonden: schatting, controleren."
+    "_opmerking": "Nederlandse webshop (Den Haag, december 2026), WooCommerce. Gelezen via de Store API (/wp-json/wc/store/v1/products, 100 per verzoek, prijs incl. btw). Sitemap gaf op GitHub 0 pagina's. Verzendkosten 5.95 is een schatting, controleren.",
+    "url": "https://nozzlelab.eu",
+    "max_paginas": 30,
+    "titel_uitsluiten": "resin|nozzle|bundle|sample"
   }
 }

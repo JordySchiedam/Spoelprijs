@@ -873,9 +873,57 @@ def _bol(w: dict, ophaler: "Ophaler") -> dict:
     return index
 
 
+def _woo_store(w: dict, ophaler: "Ophaler") -> dict:
+    """WooCommerce Store API (/wp-json/wc/store/v1/products): 100 producten per verzoek,
+    prijzen in centen zoals in de winkel getoond (incl. btw), voorraad, sku en categorieën."""
+    basis = w["url"].rstrip("/")
+    index: dict[str, dict] = {}
+    for pagina in range(1, w.get("max_paginas", 30) + 1):
+        ruw = ophaler.haal(f"{basis}/wp-json/wc/store/v1/products?per_page=100&page={pagina}")
+        try:
+            producten = json.loads(ruw.decode("utf-8", "replace"))
+        except json.JSONDecodeError:
+            raise ValueError(f"geen JSON van de Store API (pagina {pagina}): {ruw[:120]!r}")
+        if not isinstance(producten, list) or not producten:
+            break
+        for pr in producten:
+            naam = html_lib.unescape(pr.get("name") or "")
+            if not naam or (w.get("titel_uitsluiten") and re.search(w["titel_uitsluiten"], naam, re.I)):
+                continue
+            prijzen = pr.get("prices") or {}
+            try:
+                prijs = int(prijzen.get("price")) / 10 ** int(prijzen.get("currency_minor_unit", 2))
+            except (TypeError, ValueError):
+                continue
+            if not prijs or (prijzen.get("currency_code") and prijzen["currency_code"] != "EUR"):
+                continue
+            categorie = " ".join([c.get("name", "") for c in pr.get("categories", [])] + [w.get("categorie_extra", "")])
+            basis_titel, kleur = _splits_titel(naam)
+            _aanbod(index, {
+                "price": round(prijs, 2),
+                "stock": bool(pr.get("is_in_stock", True)),
+                "url": pr.get("permalink") or basis,
+                "ship": None,
+                "title": naam,
+                "ean": "",
+                "feed_id": str(pr.get("sku") or pr.get("id")),
+                "brand": w.get("merk", ""),
+                "kleur": kleur,
+                "categorie": categorie,
+            })
+        if len(producten) < 100:
+            break
+    if not index:
+        raise ValueError("Store API gaf geen producten")
+    return index
+
+
 def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
     """Geeft (index, samenvatting) terug voor een winkel van type "catalogus"."""
     methode = w.get("methode")
+    if methode == "woo_store":
+        index = _woo_store(w, ophaler)
+        return index, f"{len({id(a) for a in index.values()})} producten (WooCommerce Store API)"
     if methode == "bol":
         index = _bol(w, ophaler)
         return index, f"{len({id(a) for a in index.values()})} producten (bol API)"
@@ -886,6 +934,8 @@ def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
     lezer = {"magento": _uit_magento, "woocommerce": _uit_woocommerce}.get(w.get("pagina_type"), _uit_jsonld)
     if methode == "sitemap":
         paginas = _sitemap_urls(w, ophaler)
+        if not paginas:
+            raise ValueError("sitemap gaf geen bruikbare productpagina's (geblokkeerd of ander formaat?)")
     elif methode == "categorie":
         paginas = list(w["paginas"])
     else:
