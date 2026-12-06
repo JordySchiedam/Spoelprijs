@@ -274,7 +274,7 @@
     "affiliate": false,
     "sitemap": "https://eu.esun3d.com/media/sitemap/sitemap_eu.xml",
     "url_filter": "^https://eu\\.esun3d\\.com/[a-z0-9+-]+-product$",
-    "titel_uitsluiten": "resin|\\bset\\b|\\bPVA\\b",
+    "titel_uitsluiten": "resin|-like|odorlite|\\bset\\b|\\bPVA\\b",
     "merk": "eSUN",
     "categorie_extra": "filament",
     "standaard_gewicht": 1000,
@@ -283,7 +283,8 @@
     "verzending": 5.99,
     "gratis_vanaf": 99,
     "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=99267&awinaffid=3163478&ued={url}",
-    "_opmerking": "Officiële eSUN EU-webshop (Magento, prijzen in EUR). Awin-programma 99267 is nog 'pending' en heeft geen productfeed: na goedkeuring alleen \"affiliate\" op true zetten. Verzendkosten naar NL zijn een schatting (site noemt $5,99 / gratis vanaf $99 voor de VS); controleren bij een bestelling. Gewicht staat niet op de pagina's: standaard 1 kg, tenzij de titel iets anders zegt (3KG, 5KG)."
+    "_opmerking": "Officiële eSUN EU-webshop (Magento, prijzen in EUR). Awin-programma 99267 is nog 'pending' en heeft geen productfeed: na goedkeuring alleen \"affiliate\" op true zetten. Verzendkosten naar NL zijn een schatting (site noemt $5,99 / gratis vanaf $99 voor de VS); controleren bij een bestelling. Gewicht staat niet op de pagina's: standaard 1 kg, tenzij de titel iets anders zegt (3KG, 5KG). Niet-leverbare producten staan op een nepprijs (€87,99/€99,99 per kg); alles boven €60/kg wordt daarom overgeslagen.",
+    "max_prijs_per_kg": 60
   },
   "elegoo-eu": {
     "naam": "Elegoo EU",

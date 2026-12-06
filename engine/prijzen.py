@@ -730,11 +730,13 @@ def _uit_magento(html: str, pagina_url: str, w: dict, index: dict) -> int:
             verkoopbaar.update(str(k) for k in kinderen)
     prijzen = cfg.get("optionPrices") or {}
     skus = cfg.get("sku") or {}
+    gram = _gewicht_gram(titel) or 1000
+    max_kg = w.get("max_prijs_per_kg")  # eSUN EU zet niet-leverbare producten op een nepprijs (€87,99 / €99,99)
     for optie in kleur_attr.get("options") or []:
         for kind in optie.get("products") or []:
             kind = str(kind)
             prijs = parse_prijs(((prijzen.get(kind) or {}).get("finalPrice") or {}).get("amount"))
-            if not prijs:
+            if not prijs or (max_kg and prijs / gram * 1000 > max_kg):
                 continue
             _aanbod(index, {
                 "price": prijs,

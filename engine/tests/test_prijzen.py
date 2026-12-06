@@ -240,6 +240,11 @@ class TestMagento(unittest.TestCase):
         self.assertEqual(pz._uit_magento(MAGENTO.replace("PLA-Matte", "S300 Standard Resin"), "https://e/r-product", self.W, {}), 0)
         self.assertEqual(pz.herken_filament("eSUN eABS-HS 1.75mm 1000g", "filament", "eSUN")["material"], "ABS")
 
+    def test_nepprijs_overslaan(self):
+        w = dict(self.W, max_prijs_per_kg=60)
+        self.assertEqual(pz._uit_magento(MAGENTO.replace("12.99", "87.99").replace("13.99", "87.99"), "https://e/x-product", w, {}), 0)
+        self.assertEqual(pz._uit_magento(MAGENTO, "https://e/x-product", w, {}), 2)
+
 
 class TestCatalogus(unittest.TestCase):
     def test_shopify(self):
