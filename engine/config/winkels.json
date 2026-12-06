@@ -465,10 +465,10 @@
     "affiliate": false,
     "categorie_extra": "filament",
     "auto_catalogus": true,
-    "verzending": 5.95,
-    "gratis_vanaf": null,
+    "verzending": 7.5,
+    "gratis_vanaf": 75,
     "land": "NL",
-    "_opmerking": "Nederlandse webshop (Den Haag, december 2026), WooCommerce. Gelezen via de Store API (/wp-json/wc/store/v1/products, 100 per verzoek, prijs incl. btw). Sitemap gaf op GitHub 0 pagina's. Verzendkosten 5.95 is een schatting, controleren.",
+    "_opmerking": "Nederlandse webshop (Den Haag, december 2026), WooCommerce. Gelezen via de Store API (/wp-json/wc/store/v1/products, 100 per verzoek, prijs incl. btw). Verzending € 7,50, gratis vanaf € 75 (NL en BE), volgens de productpagina (6 dec 2026).",
     "url": "https://nozzlelab.eu",
     "max_paginas": 30,
     "titel_uitsluiten": "resin|nozzle|bundle|sample"
