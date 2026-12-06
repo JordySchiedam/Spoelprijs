@@ -490,3 +490,29 @@ class TestWooStore(unittest.TestCase):
                 return b"<html>blocked</html>"
         with self.assertRaises(ValueError):
             pz._woo_store({"url": "https://x"}, F())
+
+
+class TestNaamOpschonen(unittest.TestCase):
+    def naam(self, t):
+        p = pz.herken_filament(t, "filament")
+        return p and p["name"]
+
+    def test_merktekens_en_verpakking(self):
+        self.assertEqual(self.naam("Polymaker Panchroma™ Matte PLA Spool (New Packaging) Black 1kg"), "Panchroma Matte PLA")
+
+    def test_with_spool(self):
+        self.assertEqual(self.naam("Bambu Lab PLA Basic with spool 1kg"), "PLA Basic")
+        self.assertEqual(self.naam("Elegoo PLA Basic Refill with spool 1kg"), "PLA Basic Refill + spoel")
+
+    def test_dubbel_woord_en_korting(self):
+        self.assertEqual(self.naam("Elegoo PLA Basic Refill Refill 1kg"), "PLA Basic Refill")
+        self.assertEqual(self.naam("Anycubic [-28% OFF] PLA Basic 1kg"), "PLA Basic")
+
+    def test_multipacks_en_bundels_weg(self):
+        self.assertIsNone(pz.herken_filament("Creality Hyper Value Pack PLA *4 1kg", "filament"))
+        self.assertIsNone(pz.herken_filament("Anycubic ACE 2 Pro for Kobra 3 +petg*4 (-50%) 1kg", "filament"))
+
+    def test_max_prijs_per_kg(self):
+        idx = {}
+        pz._aanbod(idx, {"price": 104, "title": "Anycubic PLA Basic 1kg", "categorie": "filament", "feed_id": "1", "max_kg": 50})
+        self.assertEqual(idx, {})

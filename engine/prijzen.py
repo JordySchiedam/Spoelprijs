@@ -291,7 +291,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None  # andere diameter
     if re.search(r"random\s*colou?r|mystery|willekeurig|verrassing", laag):
         return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
-    if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d{2,}\b|\b\d{1,2}\s*x\s*(re)?fill", laag):
+    if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d+\b|\b\d{1,2}\s*x\s*(re)?fill|\bkobra\b|\bace\s*2\b", laag):
         return None  # geen filament (hars, korrels) of multipacks waarvan het gewicht per stuk geldt
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
         return None
@@ -338,7 +338,16 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     naam = re.sub(r"(\s*\|\s*)+", " ", naam)  # Fillamentum: "PETG HFFR | 750 g | 1.75"
     naam = re.sub(r"\b\d*\s*-?\s*deals?\b|\b1[.,]75\b", " ", naam, flags=re.I)  # Anycubic "10- Deals", losse "1.75"
     naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
-    naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–"))
+    naam = re.sub(r"[™®]", " ", naam)
+    naam = re.sub(r"\[[^\]]*%[^\]]*\]|\(\s*-?\d+\s*%[^)]*\)", " ", naam)  # "[-28% OFF]", "(-50%)"
+    naam = re.sub(r"\(?\b(new|old)\s+packaging\b\)?", " ", naam, flags=re.I)  # zelfde filament, andere doos
+    if re.search(r"\brefill\b", naam, re.I):
+        naam = re.sub(r"\bwith\s+spool\b", "+ spoel", naam, flags=re.I)  # Elegoo: navulling mét losse spoel
+    else:
+        naam = re.sub(r"\bwith\s+spool\b", " ", naam, flags=re.I)  # Bambu/Elegoo: gewone rol (tegenover "Refill")
+    naam = re.sub(r"^\s*spool\s+|\s+spool\s*(?=\(|$)", " ", naam.strip(), flags=re.I)  # "Easy PLA Spool"
+    naam = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", naam, flags=re.I)  # "Refill Refill"
+    naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–")) or materiaal
     kleurnaam = kleur_nl(kleurnaam)
     p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
          "color": hex_, "colorName": kleurnaam, "weight": gewicht}
@@ -540,7 +549,12 @@ def _splits_titel(titel: str) -> tuple[str, str]:
 
 
 def _aanbod(index: dict, a: dict) -> None:
-    """Zet een aanbieding in de index onder EAN, id en (als het een filament is) de grove sleutel."""
+    """Zet een aanbieding in de index onder EAN, id en (als het een filament is) de grove sleutel.
+    a["max_kg"]: hogere prijs per kilo is vrijwel zeker een verkeerd gewicht (bundel als 1 kg) en wordt overgeslagen."""
+    if a.get("max_kg"):
+        p = herken_filament(a["title"], a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""))
+        if p and a["price"] / p["weight"] * 1000 > a["max_kg"]:
+            return
     if a.get("ean"):
         index[f"ean:{a['ean'].lstrip('0')}"] = a
     index[f"id:{a['feed_id']}"] = a
@@ -593,7 +607,7 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                     "feed_id": str(v.get("id")),
                     "brand": w.get("merk") or pr.get("vendor", ""),
                     "kleur": kleur,
-                    "categorie": categorie,
+                    "categorie": categorie, "max_kg": w.get("max_prijs_per_kg"),
                 })
     return index
 
@@ -909,7 +923,7 @@ def _woo_store(w: dict, ophaler: "Ophaler") -> dict:
                 "feed_id": str(pr.get("sku") or pr.get("id")),
                 "brand": w.get("merk", ""),
                 "kleur": kleur,
-                "categorie": categorie,
+                "categorie": categorie, "max_kg": w.get("max_prijs_per_kg"),
             })
         if len(producten) < 100:
             break

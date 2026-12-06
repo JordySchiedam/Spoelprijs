@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;font
 KOP = """<!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titel}</title><meta name="description" content="{beschrijving}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{titel}"><meta property="og:description" content="{beschrijving}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
+<meta property="og:title" content="{titel}"><meta property="og:description" content="{beschrijving}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="https://spoelprijs.nl/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Spoelprijs"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ec5f1a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +143,7 @@ VOET = """</main>
 {teller}
 <footer><div class="wrap">
 <p>Spoelprijs vergelijkt elke dag de prijzen van 3D-printer filament bij Nederlandse en Europese webshops, per kilo en inclusief verzendkosten. Sommige links zijn advertentielinks: als je daarna iets koopt, krijgen wij een kleine vergoeding. Jij betaalt niets extra en het heeft geen invloed op de volgorde. Als Amazon-partner verdienen wij aan in aanmerking komende aankopen.</p>
-<p>Prijzen bijgewerkt op {datum}. Controleer de actuele prijs altijd bij de winkel. Een project van The IT Assistant{kvk} · <a href="mailto:info@spoelprijs.nl">info@spoelprijs.nl</a></p>
+<p>Prijzen bijgewerkt op {datum}. Controleer de actuele prijs altijd bij de winkel. Een project van The IT Assistant{kvk} · <a href="mailto:info@spoelprijs.nl">info@spoelprijs.nl</a> · Volg ons op <a href="https://www.instagram.com/spoelprijs/" rel="noopener">Instagram</a> en <a href="https://www.facebook.com/profile.php?id=61597152366815" rel="noopener">Facebook</a></p>
 </div></footer>
 </body></html>
 """

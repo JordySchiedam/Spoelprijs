@@ -335,7 +335,8 @@
     "verzending": 5.99,
     "gratis_vanaf": 49,
     "_opmerking": "Officiële Anycubic EU-webshop (Shopify, EUR). Verzendkosten zijn een schatting, controleren.",
-    "land": "EU"
+    "land": "EU",
+    "max_prijs_per_kg": 50
   },
   "polymaker-eu": {
     "naam": "Polymaker EU",
