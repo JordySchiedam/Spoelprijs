@@ -200,7 +200,7 @@ def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
 MATERIALEN = [  # volgorde is belangrijk: specifieker eerst
     # PETG/PLA mogen in een woord staan (easyPETG, ecoPLA), maar niet gevolgd door een letter (Plastic)
     (r"PETG(?![a-z])", "PETG"), (r"PLA(?![a-z])", "PLA"), (r"TPU(?![a-z])", "TPU"),
-    (r"\bTPE\b", "TPE"), (r"\bABS\b", "ABS"), (r"\bASA\b", "ASA"),
+    (r"\bTPE\b", "TPE"), (r"\be?ABS\b", "ABS"), (r"\be?ASA\b", "ASA"),
     (r"\b(PA|PA6|PA12|NYLON)\b", "PA"), (r"\bPC\b", "PC"),
 ]
 KLEUREN = [  # (zoekwoorden, hex) — voor het spoeltje op de site
@@ -658,6 +658,74 @@ def _sitemap_urls(w: dict, ophaler: "Ophaler") -> list[str]:
     return gekozen[: w.get("max_paginas", 600)]
 
 
+def _magento_config(html: str) -> dict | None:
+    """Haalt het "jsonConfig"-blok (configureerbaar product met varianten) uit een Magento-pagina."""
+    i = html.find('"jsonConfig"')
+    if i < 0:
+        return None
+    start = html.find("{", i + 12)
+    try:
+        cfg, _ = json.JSONDecoder().raw_decode(html, start)
+    except (ValueError, json.JSONDecodeError):
+        return None
+    return cfg if isinstance(cfg, dict) else None
+
+
+def _uit_magento(html: str, pagina_url: str, w: dict, index: dict) -> int:
+    """Magento-winkels zonder JSON-LD: varianten (kleuren) en prijzen uit jsonConfig.
+    Gewicht staat vaak niet op de pagina; dan geldt w["standaard_gewicht"] (gram)."""
+    m = re.search(r"<h1[^>]*>([\s\S]*?)</h1>", html)
+    kop = re.sub(r"<[^>]+>|\s+", " ", m.group(1)).strip() if m else ""
+    if not kop:
+        m = re.search(r'property="og:title" content="([^"]+)"', html)
+        kop = m.group(1).strip() if m else ""
+    kop = re.sub(r"(?i)(\d)\s*(kg)(?=\d)", r"\1\2 ", kop)  # "PLA+5KG1.75MM" -> "PLA+5KG 1.75MM"
+    if not kop or (w.get("titel_uitsluiten") and re.search(w["titel_uitsluiten"], kop, re.I)):
+        return 0
+    merk = w.get("merk", "")
+    titel = kop if not merk or merk.lower() in kop.lower() else f"{merk} {kop}"
+    if not _gewicht_gram(titel) and w.get("standaard_gewicht"):
+        titel += f" {w['standaard_gewicht']}g"
+    if not re.search(r"\d[.,]\d+\s*mm", titel, re.I):
+        titel += " 1.75mm"
+    cfg = _magento_config(html)
+    teller = 0
+    if not cfg:  # enkelvoudig product: prijs uit de meta-tags
+        prijs = re.search(r'product:price:amount" content="([^"]+)"', html)
+        munt = re.search(r'product:price:currency" content="([^"]+)"', html)
+        if prijs and parse_prijs(prijs.group(1)) and (not munt or munt.group(1) == "EUR"):
+            _aanbod(index, {"price": parse_prijs(prijs.group(1)), "stock": not re.search(r"out of stock|nicht vorrätig|uitverkocht", html, re.I),
+                            "url": pagina_url, "ship": None, "title": titel, "ean": "", "feed_id": pagina_url,
+                            "brand": merk, "kleur": "", "categorie": w.get("categorie_extra", "")})
+            teller = 1
+        return teller
+    kleur_attr = next((a for a in (cfg.get("attributes") or {}).values() if re.search(r"colou?r|kleur|farbe", f"{a.get('code')} {a.get('label')}", re.I)), None)
+    if not kleur_attr:
+        return 0
+    verkoopbaar = set()
+    for opties in (cfg.get("salable") or {}).values():
+        for kinderen in (opties or {}).values():
+            verkoopbaar.update(str(k) for k in kinderen)
+    prijzen = cfg.get("optionPrices") or {}
+    skus = cfg.get("sku") or {}
+    for optie in kleur_attr.get("options") or []:
+        for kind in optie.get("products") or []:
+            kind = str(kind)
+            prijs = parse_prijs(((prijzen.get(kind) or {}).get("finalPrice") or {}).get("amount"))
+            if not prijs:
+                continue
+            _aanbod(index, {
+                "price": prijs,
+                "stock": kind in verkoopbaar if cfg.get("salable") is not None else True,
+                "url": pagina_url, "ship": None, "title": titel, "ean": "",
+                "feed_id": str(skus.get(kind) or f"{pagina_url}#{kind}"),
+                "brand": merk, "kleur": _schoon_kleur(str(optie.get("label", ""))).title(),
+                "categorie": w.get("categorie_extra", ""),
+            })
+            teller += 1
+    return teller
+
+
 class BolApi:
     """Marketing Catalog API van bol (voor affiliates). Inloggen met client credentials;
     een token is ~5 minuten geldig en wordt hergebruikt."""
@@ -734,6 +802,7 @@ def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
         index = _shopify(w, ophaler)
         return index, f"{len({id(a) for a in index.values()})} varianten (shopify)"
     index: dict[str, dict] = {}
+    lezer = _uit_magento if w.get("pagina_type") == "magento" else _uit_jsonld
     if methode == "sitemap":
         paginas = _sitemap_urls(w, ophaler)
     elif methode == "categorie":
@@ -743,7 +812,7 @@ def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
     fouten = 0
     for url in paginas:
         try:
-            _uit_jsonld(ophaler.haal(url).decode("utf-8", "replace"), url, w, index)
+            lezer(ophaler.haal(url).decode("utf-8", "replace"), url, w, index)
         except Exception:  # noqa: BLE001
             fouten += 1
     return index, f"{len(paginas)} pagina's, {len({id(a) for a in index.values()})} producten" + (f", {fouten} mislukt" if fouten else "")
