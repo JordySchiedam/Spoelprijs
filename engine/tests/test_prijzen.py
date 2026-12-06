@@ -217,6 +217,30 @@ PRODUCTPAGINA = """<script type="application/ld+json">{"@context":"https://schem
 SITEMAP = "<urlset><url><loc>https://f/pla-filament/easy-black</loc></url><url><loc>https://f/over-ons</loc></url></urlset>"
 
 
+MAGENTO = """<html><h1 class="page-title"><span>PLA-Matte</span></h1>
+<script type="text/x-magento-init">{"[data-role=swatch-options]": {"Magento_Swatches/js/swatch-renderer": {"jsonConfig": {"attributes":{"93":{"id":"93","code":"color","label":"Color","options":[{"id":"58","label":"BLACK","products":[3167]},{"id":"50","label":"MINT GREEN","products":[3164]}]}},"optionPrices":{"3167":{"finalPrice":{"amount":12.99}},"3164":{"finalPrice":{"amount":13.99}}},"salable":{"93":{"58":[3167]}},"sku":{"3167":"PLA-MT175O-BK1P1","3164":"PLA-MT175O-MG1P1"}}, "jsonSwatchConfig": {}}}}</script></html>"""
+
+
+class TestMagento(unittest.TestCase):
+    W = {"merk": "eSUN", "categorie_extra": "filament", "standaard_gewicht": 1000, "titel_uitsluiten": "resin|\\bset\\b"}
+
+    def test_varianten(self):
+        idx = {}
+        self.assertEqual(pz._uit_magento(MAGENTO, "https://e/pla-matte-product", self.W, idx), 2)
+        zwart, mint = idx["id:PLA-MT175O-BK1P1"], idx["id:PLA-MT175O-MG1P1"]
+        self.assertEqual((zwart["price"], zwart["stock"], mint["stock"]), (12.99, True, False))
+        p = pz.herken_filament(mint["title"], mint["categorie"], mint["brand"], mint["kleur"])
+        self.assertEqual((p["brand"], p["material"], p["weight"], p["colorName"], p.get("matte")), ("eSUN", "PLA", 1000, "Mintgroen" if pz.kleur_nl("Mint Green") == "Mintgroen" else pz.kleur_nl("Mint Green"), True))
+
+    def test_gewicht_in_titel_en_uitsluiten(self):
+        idx = {}
+        pz._uit_magento(MAGENTO.replace("PLA-Matte", "PLA+5KG1.75MM"), "https://e/x-product", self.W, idx)
+        a = idx["id:PLA-MT175O-BK1P1"]
+        self.assertEqual(pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])["weight"], 5000)
+        self.assertEqual(pz._uit_magento(MAGENTO.replace("PLA-Matte", "S300 Standard Resin"), "https://e/r-product", self.W, {}), 0)
+        self.assertEqual(pz.herken_filament("eSUN eABS-HS 1.75mm 1000g", "filament", "eSUN")["material"], "ABS")
+
+
 class TestCatalogus(unittest.TestCase):
     def test_shopify(self):
         o = NepOphaler({"https://s/products.json?limit=250&page=1": SHOPIFY, "https://s/products.json?limit=250&page=2": '{"products": []}'})
