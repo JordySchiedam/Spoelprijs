@@ -134,6 +134,10 @@ class TestAutoCatalogus(unittest.TestCase):
         self.assertTrue(p["matte"])
         p = pz.herken_filament("SUNLU PLA+ Bundle 4x 1 kg, 1.75 mm", "Filament", "SUNLU", "Mixed")
         self.assertEqual((p["material"], p["weight"]), ("PLA", 4000))
+        for t in ["Elegoo ABS-Like Resin V2.0 1kg", "Fillamentum PLA Pellets 1kg", "Anycubic PC 10- Deals *100 1KG",
+                  "Bambu Lab PLA Basic 10-20 Pack Refill *20 Black 1kg", "Rosa3D Megapack 10x ReFill PLA Starter 1kg"]:
+            self.assertIsNone(pz.herken_filament(t, "Filament", t.split()[0], ""), t)
+        self.assertEqual(pz.herken_filament("Fillamentum PETG HFFR | 750 g | 1.75", "Filament", "Fillamentum", "")["name"], "PETG Hffr")
         p = pz.herken_filament("Siraya Tech Flex TPU 95A Black, 1.75 mm / 1000 g", "Filament", "Siraya Tech", "Black")
         self.assertEqual((p["material"], p["shore"]), ("TPU", "95A"))
         # Geen filament, verkeerde diameter of geen gewicht: niet toevoegen

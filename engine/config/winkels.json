@@ -10,7 +10,8 @@
     "max_dagen_handmatig": 1,
     "verzending": 3.99,
     "gratis_vanaf": 20,
-    "_opmerking": "Niet scrapen. Prijzen handmatig of later via de Amazon-API. Verzendkosten controleren."
+    "_opmerking": "Niet scrapen. Prijzen handmatig of later via de Amazon-API. Verzendkosten controleren.",
+    "land": "NL"
   },
   "3djake": {
     "naam": "3DJake",
@@ -40,7 +41,8 @@
       "gratis_vanaf": 49,
       "auto_catalogus": true,
       "auto_max": 2000
-    }
+    },
+    "land": "AT"
   },
   "fepshop": {
     "naam": "FEPshop",
@@ -64,7 +66,8 @@
     "verzending": 4.95,
     "gratis_vanaf": 50,
     "_opmerking": "Zet actief op true na goedkeuring. Kolomnamen controleren in de Daisycon-feed.",
-    "auto_catalogus": true
+    "auto_catalogus": true,
+    "land": "NL"
   },
   "proshop": {
     "naam": "Proshop",
@@ -73,7 +76,8 @@
     "verzending": 6.99,
     "gratis_vanaf": null,
     "actief": false,
-    "_opmerking": "Uit: Proshop blokkeert de servers van GitHub (HTTP 403)."
+    "_opmerking": "Uit: Proshop blokkeert de servers van GitHub (HTTP 403).",
+    "land": "DK"
   },
   "123-3d": {
     "naam": "123-3D",
@@ -81,7 +85,8 @@
     "affiliate": false,
     "verzending": 4.99,
     "gratis_vanaf": 50,
-    "_opmerking": "Verzendkosten controleren."
+    "_opmerking": "Verzendkosten controleren.",
+    "land": "NL"
   },
   "makerpoint": {
     "naam": "MakerPoint",
@@ -89,7 +94,8 @@
     "affiliate": false,
     "verzending": 5.95,
     "gratis_vanaf": 75,
-    "_opmerking": "Verzendkosten controleren."
+    "_opmerking": "Verzendkosten controleren.",
+    "land": "NL"
   },
   "creality": {
     "naam": "Creality",
@@ -115,7 +121,8 @@
     "_opmerking": "Uit: het Awin-programma van Creality (97013) is alleen de Amerikaanse winkel (us.store.creality.com, prijzen in USD). Aanzetten zodra er een EU-feed in euro is.",
     "auto_catalogus": true,
     "auto_max": 500,
-    "actief": false
+    "actief": false,
+    "land": "US"
   },
   "3dfilamentshop": {
     "naam": "3D Filamentshop",
@@ -128,7 +135,8 @@
     "auto_catalogus": true,
     "verzending": 6.95,
     "gratis_vanaf": null,
-    "_opmerking": "Productpagina's met JSON-LD (incl. EAN). Verzending €6,95 staat in hun eigen productdata; een gratis-drempel is niet bekend."
+    "_opmerking": "Productpagina's met JSON-LD (incl. EAN). Verzending €6,95 staat in hun eigen productdata; een gratis-drempel is niet bekend.",
+    "land": "NL"
   },
   "tm3d": {
     "naam": "TM3D",
@@ -140,7 +148,8 @@
     "auto_catalogus": true,
     "verzending": 5.95,
     "gratis_vanaf": null,
-    "_opmerking": "Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling."
+    "_opmerking": "Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling.",
+    "land": "NL"
   },
   "filamentz": {
     "naam": "Filamentz",
@@ -151,7 +160,8 @@
     "auto_catalogus": true,
     "verzending": 5.95,
     "gratis_vanaf": 75,
-    "_opmerking": "Verzending NL €5,95, gratis vanaf €75 (filamentz.nl/pages/levertijd-verzendkosten)."
+    "_opmerking": "Verzending NL €5,95, gratis vanaf €75 (filamentz.nl/pages/levertijd-verzendkosten).",
+    "land": "NL"
   },
   "discountoffice": {
     "naam": "DiscountOffice",
@@ -167,7 +177,8 @@
     "auto_catalogus": true,
     "verzending": 6.29,
     "gratis_vanaf": null,
-    "_opmerking": "Vaste order- en verzendkosten €6,29 incl. btw per bestelling (discountoffice.nl/verzendkosten). JSON-LD-prijzen zijn incl. btw."
+    "_opmerking": "Vaste order- en verzendkosten €6,29 incl. btw per bestelling (discountoffice.nl/verzendkosten). JSON-LD-prijzen zijn incl. btw.",
+    "land": "NL"
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
@@ -183,7 +194,8 @@
     "auto_catalogus": true,
     "verzending": 9.99,
     "gratis_vanaf": 55,
-    "_opmerking": "Gratis verzending vanaf €55 (meeste EU-landen). Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling."
+    "_opmerking": "Gratis verzending vanaf €55 (meeste EU-landen). Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling.",
+    "land": "EU"
   },
   "snapmaker-eu": {
     "naam": "Snapmaker EU",
@@ -195,7 +207,8 @@
     "auto_catalogus": true,
     "verzending": 9.99,
     "gratis_vanaf": 89,
-    "_opmerking": "Gratis verzending vanaf €89 (eu.snapmaker.com). Prijzen incl. Duitse btw; bij afrekenen naar NL kan dat iets afwijken. Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling."
+    "_opmerking": "Gratis verzending vanaf €89 (eu.snapmaker.com). Prijzen incl. Duitse btw; bij afrekenen naar NL kan dat iets afwijken. Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling.",
+    "land": "EU"
   },
   "creality-eu": {
     "naam": "Creality EU",
@@ -210,7 +223,8 @@
     "auto_catalogus": true,
     "verzending": 9.99,
     "gratis_vanaf": 99,
-    "_opmerking": "Gratis verzending vanaf €99 (store.creality.com/eu). Varianten hebben geen kleurnaam in de data: één regel per product met de laagste prijs. Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling."
+    "_opmerking": "Gratis verzending vanaf €99 (store.creality.com/eu). Varianten hebben geen kleurnaam in de data: één regel per product met de laagste prijs. Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling.",
+    "land": "EU"
   },
   "bol": {
     "naam": "bol",
@@ -237,7 +251,8 @@
     },
     "verzending": 2.99,
     "gratis_vanaf": 25,
-    "_opmerking": "Marketing Catalog API van bol (geen scraping). Secrets: BOL_CLIENT_ID, BOL_CLIENT_SECRET, BOL_SITE_ID. Verzending: schatting (gratis vanaf €25 bij bol zelf; partners kunnen afwijken)."
+    "_opmerking": "Marketing Catalog API van bol (geen scraping). Secrets: BOL_CLIENT_ID, BOL_CLIENT_SECRET, BOL_SITE_ID. Verzending: schatting (gratis vanaf €25 bij bol zelf; partners kunnen afwijken).",
+    "land": "NL"
   },
   "coolblue": {
     "naam": "Coolblue",
@@ -264,7 +279,8 @@
     "auto_catalogus": true,
     "auto_max": 400,
     "_opmerking": "Awin-adverteerder 85161 (Coolblue NL), volledige NL-feed. Normale verzending is altijd gratis (algemene voorwaarden Coolblue). Coolblue zet het gewicht niet in de feed; zonder gewicht in titel/omschrijving wordt 1 kg aangenomen.",
-    "standaard_gewicht": 1000
+    "standaard_gewicht": 1000,
+    "land": "NL"
   },
   "esun-eu": {
     "naam": "eSUN",
@@ -284,7 +300,8 @@
     "gratis_vanaf": 99,
     "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=99267&awinaffid=3163478&ued={url}",
     "_opmerking": "Officiële eSUN EU-webshop (Magento, prijzen in EUR). Awin-programma 99267 is nog 'pending' en heeft geen productfeed: na goedkeuring alleen \"affiliate\" op true zetten. Verzendkosten naar NL zijn een schatting (site noemt $5,99 / gratis vanaf $99 voor de VS); controleren bij een bestelling. Gewicht staat niet op de pagina's: standaard 1 kg, tenzij de titel iets anders zegt (3KG, 5KG). Niet-leverbare producten staan op een nepprijs (€87,99/€99,99 per kg); alles boven €60/kg wordt daarom overgeslagen.",
-    "max_prijs_per_kg": 60
+    "max_prijs_per_kg": 60,
+    "land": "EU"
   },
   "elegoo-eu": {
     "naam": "Elegoo EU",
@@ -300,7 +317,8 @@
     "max_paginas": 10,
     "verzending": 5.99,
     "gratis_vanaf": 49,
-    "_opmerking": "Officiële Elegoo EU-webshop (Shopify, EUR, levert in NL). Verzendkosten niet in de policy gevonden: schatting, controleren. Gewicht staat vaak niet bij het product: standaard 1 kg, tenzij de titel '10 kg' e.d. zegt."
+    "_opmerking": "Officiële Elegoo EU-webshop (Shopify, EUR, levert in NL). Verzendkosten niet in de policy gevonden: schatting, controleren. Gewicht staat vaak niet bij het product: standaard 1 kg, tenzij de titel '10 kg' e.d. zegt.",
+    "land": "EU"
   },
   "anycubic-eu": {
     "naam": "Anycubic EU",
@@ -316,7 +334,8 @@
     "max_paginas": 10,
     "verzending": 5.99,
     "gratis_vanaf": 49,
-    "_opmerking": "Officiële Anycubic EU-webshop (Shopify, EUR). Verzendkosten zijn een schatting, controleren."
+    "_opmerking": "Officiële Anycubic EU-webshop (Shopify, EUR). Verzendkosten zijn een schatting, controleren.",
+    "land": "EU"
   },
   "polymaker-eu": {
     "naam": "Polymaker EU",
@@ -331,7 +350,8 @@
     "max_paginas": 10,
     "verzending": 5.99,
     "gratis_vanaf": 49,
-    "_opmerking": "Officiële Polymaker-webshop, EU-markt (Shopify, EUR, magazijn in Houten). Verzending EU volgens hun policy: €5,99, gratis vanaf €49."
+    "_opmerking": "Officiële Polymaker-webshop, EU-markt (Shopify, EUR, magazijn in Houten). Verzending EU volgens hun policy: €5,99, gratis vanaf €49.",
+    "land": "NL"
   },
   "colorfabb": {
     "naam": "colorFabb",
@@ -348,7 +368,8 @@
     "max_paginas": 700,
     "verzending": 5.95,
     "gratis_vanaf": 75,
-    "_opmerking": "Officiële colorFabb-webshop (Belfeld, NL), Magento. Elke kleur/maat heeft een eigen pagina; ~630 pagina's met 1,75 mm. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële colorFabb-webshop (Belfeld, NL), Magento. Elke kleur/maat heeft een eigen pagina; ~630 pagina's met 1,75 mm. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "NL"
   },
   "fiberlogy": {
     "naam": "Fiberlogy",
@@ -365,7 +386,8 @@
     "max_paginas": 150,
     "verzending": 9.99,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Fiberlogy-webshop (Polen), WooCommerce, prijzen in EUR incl. btw ('gross'). Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële Fiberlogy-webshop (Polen), WooCommerce, prijzen in EUR incl. btw ('gross'). Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "PL"
   },
   "spectrum": {
     "naam": "Spectrum Filaments",
@@ -382,7 +404,8 @@
     "max_paginas": 600,
     "verzending": 9.99,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Spectrum-webshop (Polen, IdoSell), JSON-LD met EUR-prijzen. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële Spectrum-webshop (Polen, IdoSell), JSON-LD met EUR-prijzen. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "PL"
   },
   "rosa3d": {
     "naam": "Rosa3D",
@@ -399,7 +422,8 @@
     "max_paginas": 600,
     "verzending": 9.99,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Rosa3D-webshop (Polen), JSON-LD in EUR; verzending €9,99 volgens hun eigen productdata (voorbeeld Oostenrijk). Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële Rosa3D-webshop (Polen), JSON-LD in EUR; verzending €9,99 volgens hun eigen productdata (voorbeeld Oostenrijk). Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "PL"
   },
   "extrudr": {
     "naam": "Extrudr",
@@ -414,7 +438,8 @@
     "max_paginas": 80,
     "verzending": 9.9,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Extrudr-webshop (Oostenrijk), Nederlandse prijzen (/en/nl/), JSON-LD met EAN per variant. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële Extrudr-webshop (Oostenrijk), Nederlandse prijzen (/en/nl/), JSON-LD met EAN per variant. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "AT"
   },
   "fillamentum": {
     "naam": "Fillamentum",
@@ -429,6 +454,7 @@
     "max_paginas": 5,
     "verzending": 9.9,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Fillamentum-webshop (Tsjechië), Shopify, EUR. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling."
+    "_opmerking": "Officiële Fillamentum-webshop (Tsjechië), Shopify, EUR. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
+    "land": "CZ"
   }
 }

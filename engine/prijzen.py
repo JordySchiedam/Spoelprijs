@@ -291,6 +291,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None  # andere diameter
     if re.search(r"random\s*colou?r|mystery|willekeurig|verrassing", laag):
         return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
+    if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d{2,}\b|\b\d{1,2}\s*x\s*(re)?fill", laag):
+        return None  # geen filament (hars, korrels) of multipacks waarvan het gewicht per stuk geldt
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
         return None
     gewicht = _gewicht_gram(titel) or (_gewicht_gram(extra) if extra else None)  # extra: omschrijving uit de feed
@@ -333,6 +335,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
             naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
     naam = re.sub(r"\s*\([^)]*$", "", naam)  # afgebroken "(..." aan het eind
+    naam = re.sub(r"(\s*\|\s*)+", " ", naam)  # Fillamentum: "PETG HFFR | 750 g | 1.75"
+    naam = re.sub(r"\b\d*\s*-?\s*deals?\b|\b1[.,]75\b", " ", naam, flags=re.I)  # Anycubic "10- Deals", losse "1.75"
     naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
     naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–"))
     kleurnaam = kleur_nl(kleurnaam)
@@ -1095,7 +1099,8 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         "updated": nu_iso,
         "demo": False,
         "shops": {
-            k: {"name": w["naam"], "affiliate": bool(w.get("affiliate")), "ship": w.get("verzending", 0), "freeFrom": w.get("gratis_vanaf")}
+            k: {"name": w["naam"], "affiliate": bool(w.get("affiliate")), "ship": w.get("verzending", 0), "freeFrom": w.get("gratis_vanaf"),
+                **({"land": w["land"]} if w.get("land") else {})}
             for k, w in winkels.items() if w.get("actief") is not False
         },
         "products": uit_producten,
