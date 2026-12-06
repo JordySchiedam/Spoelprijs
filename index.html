@@ -127,6 +127,24 @@ a { color: inherit; }
 select { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 8px 32px 8px 14px; appearance: none; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235f6a72' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; }
 select:hover { border-color: #c9ced3; }
+.msel { position: relative; }
+.msel > button { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 8px 32px 8px 14px; cursor: pointer; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235f6a72' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; }
+.msel > button:hover { border-color: #c9ced3; }
+.msel > button.aan { border-color: var(--ink); font-weight: 600; }
+.mpaneel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 260px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(18,22,26,.16); padding: 10px; }
+.mpaneel input[type=search] { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; }
+.mlijst { max-height: 280px; overflow-y: auto; }
+.mlijst label { display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 14px; border-radius: 6px; cursor: pointer; }
+.mlijst label:hover { background: var(--panel); }
+.mlijst label[hidden] { display: none; }
+.mleeg { font-size: 13px; color: var(--muted); padding: 8px 4px; }
+.mlijst label small { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.mlijst input { accent-color: var(--ink); width: 16px; height: 16px; margin: 0; }
+.mvoet { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; }
+.mvoet button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+.mvoet button.klaar { background: var(--ink); color: #fff; padding: 6px 14px; }
+@media (max-width: 720px) { .mpaneel { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; } .mlijst { max-height: 50vh; } }
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
 .switch input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #cfd5da; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
@@ -256,8 +274,14 @@ footer .populair a { color: var(--muted); }
   <div class="wrap">
     <div class="seg" id="seg" role="group" aria-label="Materiaal"></div>
     <div class="right">
-      <label for="brand" class="sr">Merk</label>
-      <select id="brand"><option value="">Alle merken</option></select>
+      <div class="msel" id="merkkeuze">
+        <button type="button" id="brandknop" aria-haspopup="true" aria-expanded="false" aria-controls="brandpaneel">Alle merken</button>
+        <div class="mpaneel" id="brandpaneel" role="group" aria-label="Merken" hidden>
+          <input type="search" id="brandzoek" placeholder="Zoek merk…" autocomplete="off" aria-label="Zoek merk">
+          <div class="mlijst" id="brandlijst"></div>
+          <div class="mvoet"><button type="button" id="brandwis">Wis selectie</button><button type="button" id="brandklaar" class="klaar">Klaar</button></div>
+        </div>
+      </div>
       <label for="kleur" class="sr">Kleur</label>
       <select id="kleur"><option value="">Alle kleuren</option></select>
       <label for="gewicht" class="sr">Gewicht</label>
@@ -406,7 +430,7 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brand: "", kleur: "", gewicht: "", voorraad: false, sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
+  var state = { q: "", brands: [], kleur: "", gewicht: "", voorraad: false, sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
   try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -461,7 +485,7 @@ function start(data) {
   }
   function gewichtPast(p) { return !state.gewicht || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
   function filtersPassen(p) {
-    return (!state.brand || p.brand === state.brand) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) &&
+    return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) &&
       (!state.voorraad || (p.offers || []).some(function (o) { return o.stock; })) && zoekPast(p);
   }
   function past(p, mat) { return mat === "Alles" || p.material === mat || (mat === "Mat" && p.matte); }
@@ -519,11 +543,51 @@ function start(data) {
     b.addEventListener("click", function () { state.mat = m[0]; state.toon = PAGINA; render(); });
     $("seg").appendChild(b);
   });
-  var brands = Array.from(new Set(data.products.map(function (p) { return p.brand; }))).sort(function (a, b) { return a.localeCompare(b); });
-  brands.forEach(function (b) { var o = document.createElement("option"); o.value = b; o.textContent = b; $("brand").appendChild(o); });
+  // Merken: meerdere tegelijk aan te vinken, met aantallen en een zoekvakje
+  var telMerk = {};
+  data.products.forEach(function (p) { telMerk[p.brand] = (telMerk[p.brand] || 0) + 1; });
+  var brands = Object.keys(telMerk).sort(function (a, b) { return a.localeCompare(b); });
+  brands.forEach(function (b) {
+    var l = document.createElement("label"); l.dataset.merk = b.toLowerCase();
+    var c = document.createElement("input"); c.type = "checkbox"; c.value = b;
+    c.addEventListener("change", function () {
+      state.brands = Array.prototype.filter.call($("brandlijst").querySelectorAll("input"), function (x) { return x.checked; }).map(function (x) { return x.value; });
+      state.toon = PAGINA; merkKnop(); render();
+    });
+    var n = document.createElement("small"); n.textContent = telMerk[b];
+    l.appendChild(c); l.appendChild(document.createTextNode(b)); l.appendChild(n);
+    $("brandlijst").appendChild(l);
+  });
+  function merkKnop() {
+    var k = state.brands;
+    $("brandknop").textContent = !k.length ? "Alle merken" : k.length === 1 ? k[0] : k.length === 2 ? k[0] + ", " + k[1] : k[0] + " +" + (k.length - 1);
+    $("brandknop").classList.toggle("aan", k.length > 0);
+    $("brandknop").title = k.join(", ");
+    Array.prototype.forEach.call($("brandlijst").querySelectorAll("input"), function (x) { x.checked = k.indexOf(x.value) >= 0; });
+  }
+  function merkPaneel(open) {
+    $("brandpaneel").hidden = !open; $("brandknop").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { $("brandzoek").value = ""; filterMerken(""); if (window.innerWidth > 720) $("brandzoek").focus(); }
+  }
+  function filterMerken(t) {
+    t = t.toLowerCase().trim();
+    var zichtbaar = 0;
+    Array.prototype.forEach.call($("brandlijst").querySelectorAll("label"), function (l) { l.hidden = !!t && l.dataset.merk.indexOf(t) < 0; if (!l.hidden) zichtbaar++; });
+    var leeg = $("brandlijst").querySelector(".mleeg");
+    if (!zichtbaar && !leeg) { leeg = document.createElement("div"); leeg.className = "mleeg"; leeg.textContent = "Geen merk gevonden"; $("brandlijst").appendChild(leeg); }
+    if (leeg) leeg.hidden = zichtbaar > 0;
+  }
+  $("brandknop").addEventListener("click", function () { merkPaneel($("brandpaneel").hidden); });
+  $("brandklaar").addEventListener("click", function () { merkPaneel(false); });
+  $("brandwis").addEventListener("click", function () { state.brands = []; state.toon = PAGINA; merkKnop(); render(); });
+  $("brandzoek").addEventListener("input", function (e) { filterMerken(e.target.value); });
+  $("brandzoek").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); var eerste = Array.prototype.find.call($("brandlijst").querySelectorAll("label"), function (l) { return !l.hidden; }); if (eerste) eerste.querySelector("input").click(); }
+  });
+  document.addEventListener("click", function (e) { if (!$("brandpaneel").hidden && !$("merkkeuze").contains(e.target)) merkPaneel(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("brandpaneel").hidden) { merkPaneel(false); $("brandknop").focus(); } });
   $("q").addEventListener("input", function (e) { state.q = e.target.value; state.toon = PAGINA; render(); });
   $("zoekform").addEventListener("submit", function (e) { e.preventDefault(); $("vergelijk").scrollIntoView({ behavior: "smooth" }); });
-  $("brand").addEventListener("change", function (e) { state.brand = e.target.value; state.toon = PAGINA; render(); });
   // Kleurenlijst: alleen kleuren die echt voorkomen, in vaste volgorde, met aantallen
   var telKleur = {};
   alle.forEach(function (r) { if (!r.a.none) { var k = kleurGroep(r.p); telKleur[k] = (telKleur[k] || 0) + 1; } });
@@ -541,7 +605,12 @@ function start(data) {
     var u = new URLSearchParams(location.search);
     var kies = function (id, waarde) { var el = $(id); if (waarde && Array.prototype.some.call(el.options, function (o) { return o.value === waarde; })) { el.value = waarde; return waarde; } return ""; };
     if (u.get("materiaal") && mats.some(function (m) { return m[0] === u.get("materiaal"); })) state.mat = u.get("materiaal");
-    state.brand = kies("brand", u.get("merk"));
+    // ?merk=eSUN of ?merk=eSUN,SUNLU (ook hoofdletterongevoelig)
+    if (u.get("merk")) {
+      var gevraagd = u.get("merk").split(",").map(function (x) { return x.trim().toLowerCase(); });
+      state.brands = brands.filter(function (b) { return gevraagd.indexOf(b.toLowerCase()) >= 0; });
+    }
+    merkKnop();
     state.kleur = kies("kleur", u.get("kleur"));
     state.gewicht = kies("gewicht", u.get("gewicht"));
     if (u.get("q")) { state.q = u.get("q"); $("q").value = state.q; }
@@ -551,7 +620,7 @@ function start(data) {
     try {
       var u = new URLSearchParams();
       if (state.mat !== "Alles") u.set("materiaal", state.mat);
-      if (state.brand) u.set("merk", state.brand);
+      if (state.brands.length) u.set("merk", state.brands.join(","));
       if (state.kleur) u.set("kleur", state.kleur);
       if (state.gewicht) u.set("gewicht", state.gewicht);
       if (state.q) u.set("q", state.q);
