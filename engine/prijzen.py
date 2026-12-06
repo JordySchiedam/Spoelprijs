@@ -31,6 +31,7 @@ import base64
 import csv
 import gzip
 import io
+import html as html_lib
 import json
 import os
 import re
@@ -39,6 +40,7 @@ import time
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -222,7 +224,7 @@ MERKEN = {
     "crealityeu": "Creality", "creality3d": "Creality", "crealityofficial": "Creality", "bambulab": "Bambu Lab", "bambu": "Bambu Lab", "prusament": "Prusament",
     "prusa": "Prusament", "fiberlogy": "Fiberlogy", "colorfabb": "colorFabb", "real": "REAL", "realfilament": "REAL",
     "fill3d": "Fill 3D", "snapmaker": "Snapmaker", "flashforge": "Flashforge", "kexcelled": "Kexcelled",
-    "3djake": "3DJake", "1233d": "123-3D", "spectrum": "Spectrum", "verbatim": "Verbatim", "tm3d": "TM3D",
+    "3djake": "3DJake", "1233d": "123-3D", "spectrum": "Spectrum", "spectrumfilaments": "Spectrum", "rosa3d": "Rosa3D", "rosa3dfilaments": "Rosa3D", "verbatim": "Verbatim", "tm3d": "TM3D",
     "anycubic": "Anycubic", "geeetech": "Geeetech", "jayo": "JAYO", "overture": "Overture", "fillamentum": "Fillamentum",
     "extrudr": "Extrudr", "azurefilm": "AzureFilm", "dremel": "Dremel", "dremeldigilab": "Dremel", "filamentz": "Filamentz",
 }
@@ -316,7 +318,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     for m in {merk, merk_canon(merk)} - {""}:
         naam = re.sub(r"(?<![\w])" + re.escape(m) + r"(?![\w])", " ", naam, flags=re.I)
     naam = re.sub(r"\b1[.,]75\s*mm\b|\d+(?:[.,]\d+)?\s*(kg|g)\b|/", " ", naam, flags=re.I)
-    naam = re.sub(r"\b(3d[\s-]*)?(print(er|ing)[\s-]*)?filaments?\b|\b3d[\s-]*print(er|ing)\b|\(\s*(rfid)?\s*\)|\brfid\b", " ", naam, flags=re.I)
+    naam = re.sub(r"\bfilaments?\s+3d\b|\b(3d[\s-]*)?(print(er|ing)[\s-]*)?filaments?\b|\b3d[\s-]*print(er|ing)\b|\(\s*(rfid)?\s*\)|\brfid\b", " ", naam, flags=re.I)
     if extra and extra.lower() not in naam.lower():
         naam = f"{naam} {extra}"
     if kleurnaam:
@@ -331,6 +333,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
             naam = re.sub(r"\s+", " ", naam).strip(" -–") or materiaal
 
     naam = re.sub(r"\s*\([^)]*$", "", naam)  # afgebroken "(..." aan het eind
+    naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
     naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–"))
     kleurnaam = kleur_nl(kleurnaam)
     p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
@@ -511,12 +514,16 @@ _DIAM_GEW = re.compile(r"(\d[.,]\d+\s*mm|\d+(?:[.,]\d+)?\s*(kg|g)\b|refill|spool
 
 
 def _schoon_kleur(k: str) -> str:
+    k = (k or "").replace("（", "(").replace("）", ")")
     k = re.sub(r"\(.*?\)|#?[0-9A-F]{6}\b", " ", k or "")
     return re.sub(r"\s+", " ", k).strip(" -–/")
 
 
 def _splits_titel(titel: str) -> tuple[str, str]:
     """"PLA - OFF Black" -> ("PLA", "OFF Black"); laat staan als het rechterdeel een gewicht/diameter is."""
+    q = re.match(r'^(.*?)\s*["“„](.+?)["”]\s*(.*)$', titel)
+    if q and len(q.group(2)) <= 40:  # Fillamentum: 'PLA Extrafill "Marrakesh Red"'
+        return f"{q.group(1)} {q.group(3)}".strip(), _schoon_kleur(q.group(2))
     if " - " in titel:
         links, rechts = titel.rsplit(" - ", 1)
         if not _DIAM_GEW.search(rechts) and len(rechts) <= 40:
@@ -543,6 +550,8 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
         if not producten:
             break
         for pr in producten:
+            if w.get("titel_uitsluiten") and re.search(w["titel_uitsluiten"], pr.get("title", ""), re.I):
+                continue
             opties = [o.get("name", "") for o in pr.get("options", [])]
             kleur_i = next((i for i, n in enumerate(opties) if re.search(r"kleur|colou?r|farbe", n, re.I)), None)
             tags = pr.get("tags", [])
@@ -563,12 +572,15 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                 prijs = parse_prijs(v.get("price"))
                 if not prijs:
                     continue
+                titel = f"{basis_titel} {' '.join(overig)}".strip()
+                if w.get("standaard_gewicht") and not _gewicht_gram(titel):
+                    titel += f" {w['standaard_gewicht']}g"  # winkel noemt geen gewicht: standaard (meestal 1 kg)
                 _aanbod(index, {
                     "price": prijs,
                     "stock": bool(v.get("available", True)),
                     "url": f"{basis}/products/{pr.get('handle')}?variant={v.get('id')}",
                     "ship": None,
-                    "title": f"{basis_titel} {' '.join(overig)}".strip(),
+                    "title": titel,
                     "ean": str(v.get("barcode") or "").strip() if re.fullmatch(r"\d{8,14}", str(v.get("barcode") or "").strip()) else "",
                     "feed_id": str(v.get("id")),
                     "brand": w.get("merk") or pr.get("vendor", ""),
@@ -620,10 +632,12 @@ def _uit_jsonld(html: str, pagina_url: str, w: dict, index: dict) -> int:
             gewicht = _eigenschap(prod, "gewicht", "weight", "netto gewicht", "inhoud")
             titel = " ".join([basis] + delen[1:] + ([gewicht] if gewicht and not _gewicht_gram(naam) else []))
             gtin = str(prod.get("gtin13") or prod.get("gtin") or prod.get("ean") or "").strip()
+            if not gtin and re.fullmatch(r"(mpn:|gtin:|ean:)?\d{8,14}", str(prod.get("productID") or "")):
+                gtin = str(prod["productID"]).split(":")[-1]  # IdoSell: "mpn:5903175657015"
             _aanbod(index, {
                 "price": parse_prijs(beste["price"]),
                 "stock": parse_voorraad(beste.get("availability")) is not False,
-                "url": offer_url or prod.get("url") or pagina_url,
+                "url": urllib.parse.urljoin(pagina_url, offer_url or prod.get("url") or pagina_url),
                 "ship": None,
                 "title": titel,
                 "ean": gtin if re.fullmatch(r"\d{8,14}", gtin) else "",
@@ -680,6 +694,8 @@ def _uit_magento(html: str, pagina_url: str, w: dict, index: dict) -> int:
         m = re.search(r'property="og:title" content="([^"]+)"', html)
         kop = m.group(1).strip() if m else ""
     kop = re.sub(r"(?i)(\d)\s*(kg)(?=\d)", r"\1\2 ", kop)  # "PLA+5KG1.75MM" -> "PLA+5KG 1.75MM"
+    kop = re.sub(r"/\s*(\d{3,5})\s*$", r" \1g", kop)  # colorFabb: "PLA/PHA WHITE 1.75 / 750" -> "... 750g"
+    kop = re.sub(r"\b1\.75\b(?!\s*mm)", "1.75mm", kop)
     if not kop or (w.get("titel_uitsluiten") and re.search(w["titel_uitsluiten"], kop, re.I)):
         return 0
     merk = w.get("merk", "")
@@ -690,13 +706,19 @@ def _uit_magento(html: str, pagina_url: str, w: dict, index: dict) -> int:
         titel += " 1.75mm"
     cfg = _magento_config(html)
     teller = 0
-    if not cfg:  # enkelvoudig product: prijs uit de meta-tags
-        prijs = re.search(r'product:price:amount" content="([^"]+)"', html)
+    if not cfg:  # enkelvoudig product (elke kleur/maat een eigen pagina): prijs incl. btw
+        prijs = re.search(r'data-price-amount="([\d.]+)"[^>]*data-price-type="finalPrice"', html) or \
+            re.search(r'product:price:amount" content="([^"]+)"', html)
         munt = re.search(r'product:price:currency" content="([^"]+)"', html)
         if prijs and parse_prijs(prijs.group(1)) and (not munt or munt.group(1) == "EUR"):
-            _aanbod(index, {"price": parse_prijs(prijs.group(1)), "stock": not re.search(r"out of stock|nicht vorrätig|uitverkocht", html, re.I),
-                            "url": pagina_url, "ship": None, "title": titel, "ean": "", "feed_id": pagina_url,
-                            "brand": merk, "kleur": "", "categorie": w.get("categorie_extra", "")})
+            if re.search(r'class="stock (un)?available', html):
+                op_voorraad = 'class="stock available' in html
+            else:
+                op_voorraad = not re.search(r"out of stock|nicht vorrätig|uitverkocht", html, re.I)
+            ean = re.search(r'"gtin\d*"\s*:\s*"?(\d{8,14})', html) or re.search(r"\bean\b[^0-9<]{0,40}(\d{13})\b", html, re.I)
+            _aanbod(index, {"price": round(parse_prijs(prijs.group(1)), 2), "stock": op_voorraad,
+                            "url": pagina_url, "ship": None, "title": titel, "ean": ean.group(1) if ean else "",
+                            "feed_id": pagina_url, "brand": merk, "kleur": "", "categorie": w.get("categorie_extra", "")})
             teller = 1
         return teller
     kleur_attr = next((a for a in (cfg.get("attributes") or {}).values() if re.search(r"colou?r|kleur|farbe", f"{a.get('code')} {a.get('label')}", re.I)), None)
@@ -723,6 +745,55 @@ def _uit_magento(html: str, pagina_url: str, w: dict, index: dict) -> int:
                 "categorie": w.get("categorie_extra", ""),
             })
             teller += 1
+    return teller
+
+
+def _uit_woocommerce(html: str, pagina_url: str, w: dict, index: dict) -> int:
+    """WooCommerce-producten met varianten: data-product_variations (prijs incl. btw, voorraad, sku)
+    plus de labels uit de keuzelijsten, zodat "1-kg-en" weer "1 kg" wordt."""
+    m = re.search(r'data-product_variations="([^"]*)"', html)
+    if not m:
+        return _uit_jsonld(html, pagina_url, w, index)  # enkelvoudig product: JSON-LD
+    try:
+        varianten = json.loads(html_lib.unescape(m.group(1)))
+    except json.JSONDecodeError:
+        return 0
+    if not isinstance(varianten, list):
+        return 0
+    k = re.search(r"<h1[^>]*>([\s\S]*?)</h1>", html)
+    kop = html_lib.unescape(re.sub(r"<[^>]+>|\s+", " ", k.group(1))).strip() if k else ""
+    if not kop or (w.get("titel_uitsluiten") and re.search(w["titel_uitsluiten"], kop, re.I)):
+        return 0
+    labels: dict[str, dict[str, str]] = {}
+    for naam, blok in re.findall(r'<select[^>]*name="(attribute_[^"]+)"([\s\S]*?)</select>', html):
+        labels[naam] = {v: html_lib.unescape(t).strip() for v, t in re.findall(r'<option[^>]*value="([^"]+)"[^>]*>([^<]*)<', blok)}
+    merk = w.get("merk", "")
+    teller = 0
+    for v in varianten:
+        if not isinstance(v, dict):
+            continue
+        prijs = parse_prijs(v.get("display_price"))
+        if not prijs:
+            continue
+        kleur, rest = "", []
+        for attr, waarde in (v.get("attributes") or {}).items():
+            tekst = labels.get(attr, {}).get(waarde) or re.sub(r"[-_]", " ", re.sub(r"-(en|de|nl)$", "", str(waarde)))
+            tekst = re.sub(r"(\d),(\d)", r"\1.\2", tekst)  # "2,85 mm" -> "2.85 mm"
+            if re.search(r"colou?r|kleur|farbe|kolor", attr, re.I):
+                kleur = _schoon_kleur(tekst)
+            elif tekst:
+                rest.append(tekst)
+        titel = " ".join([kop if not merk or merk.lower() in kop.lower() else f"{merk} {kop}"] + rest)
+        if w.get("standaard_gewicht") and not _gewicht_gram(titel):
+            titel += f" {w['standaard_gewicht']}g"
+        sku = str(v.get("sku") or v.get("variation_id") or "")
+        _aanbod(index, {
+            "price": prijs, "stock": bool(v.get("is_in_stock", True)),
+            "url": f"{pagina_url}{'&' if '?' in pagina_url else '?'}" + urllib.parse.urlencode(v.get("attributes") or {}),
+            "ship": None, "title": titel, "ean": "", "feed_id": sku or f"{pagina_url}#{v.get('variation_id')}",
+            "brand": merk, "kleur": kleur, "categorie": w.get("categorie_extra", ""),
+        })
+        teller += 1
     return teller
 
 
@@ -802,7 +873,7 @@ def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
         index = _shopify(w, ophaler)
         return index, f"{len({id(a) for a in index.values()})} varianten (shopify)"
     index: dict[str, dict] = {}
-    lezer = _uit_magento if w.get("pagina_type") == "magento" else _uit_jsonld
+    lezer = {"magento": _uit_magento, "woocommerce": _uit_woocommerce}.get(w.get("pagina_type"), _uit_jsonld)
     if methode == "sitemap":
         paginas = _sitemap_urls(w, ophaler)
     elif methode == "categorie":
@@ -907,15 +978,24 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         except Exception as e:  # noqa: BLE001
             rapport["feeds"][sleutel] = f"mislukt: {e}"
 
-    # Webshops zonder feed: hele assortiment inlezen
-    for sleutel, w in winkels.items():
-        if w.get("type") != "catalogus" or w.get("actief") is False:
-            continue
+    # Webshops zonder feed: hele assortiment inlezen. Elke winkel is een andere server, dus
+    # ze lopen naast elkaar (per server blijft de wachttijd tussen verzoeken gelden).
+    catalogi = [(k, w) for k, w in winkels.items() if w.get("type") == "catalogus" and w.get("actief") is not False]
+
+    def _lees(item):
+        sleutel, w = item
         try:
-            feeds[sleutel], samenvatting = lees_catalogus(w, ophaler)
-            rapport["feeds"][sleutel] = samenvatting
+            return sleutel, lees_catalogus(w, ophaler), None
         except Exception as e:  # noqa: BLE001
-            rapport["feeds"][sleutel] = f"mislukt: {e}"
+            return sleutel, None, e
+
+    with ThreadPoolExecutor(max_workers=max(1, min(8, len(catalogi)))) as pool:
+        resultaten = list(pool.map(_lees, catalogi))  # map houdt de volgorde van winkels.json aan
+    for sleutel, res, fout in resultaten:
+        if fout is not None:
+            rapport["feeds"][sleutel] = f"mislukt: {fout}"
+        else:
+            feeds[sleutel], rapport["feeds"][sleutel] = res
 
     for prod in producten:
         prod["brand"] = merk_canon(prod.get("brand", ""))

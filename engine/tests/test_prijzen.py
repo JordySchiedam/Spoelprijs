@@ -377,5 +377,76 @@ class TestStandaardGewicht(unittest.TestCase):
         self.assertEqual(pz._gewicht_gram("spoel van 750 gram"), 750)
 
 
+
+class TestShopifyStandaardGewicht(unittest.TestCase):
+    def test_elegoo_en_anycubic(self):
+        prod = {"products": [
+            {"title": "PLA Translucent", "handle": "pla-translucent", "product_type": "3D Filaments", "tags": [], "options": [{"name": "Color"}],
+             "variants": [{"id": 1, "price": "14.99", "available": True, "option1": "Light Grey"}]},
+            {"title": "PLA Translucent Filament 10 kg", "handle": "x", "product_type": "3D Filaments", "tags": [], "options": [{"name": "PLA Translucent (Color)"}],
+             "variants": [{"id": 2, "price": "115.99", "available": True, "option1": "Red"}]},
+            {"title": "PLA Translucent", "handle": "y", "product_type": "", "tags": [], "options": [{"name": "Color"}, {"name": "Size"}],
+             "variants": [{"id": 3, "price": "19.99", "available": True, "option1": "Translucent Pink (#FFA3B5\uff09", "option2": "1KG"}]},
+            {"title": "PLA Pro White 4 Pack Bundle", "handle": "z", "product_type": "", "tags": [], "options": [{"name": "Weight"}],
+             "variants": [{"id": 4, "price": "80.99", "available": True, "option1": "1kg"}]},
+        ]}
+        o = NepOphaler({"https://e/products.json?limit=250&page=1": json.dumps(prod), "https://e/products.json?limit=250&page=2": '{"products": []}'})
+        w = {"methode": "shopify", "url": "https://e", "merk": "Elegoo", "categorie_extra": "filament", "standaard_gewicht": 1000, "titel_uitsluiten": "bundle|\\bpack\\b"}
+        idx, _ = pz.lees_catalogus(w, o)
+        a, b, c = idx["id:1"], idx["id:2"], idx["id:3"]
+        self.assertEqual(pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])["weight"], 1000)
+        self.assertEqual(pz.herken_filament(b["title"], b["categorie"], b["brand"], b["kleur"])["weight"], 10000)
+        self.assertEqual(c["kleur"], "Translucent Pink")
+        self.assertNotIn("id:4", idx)
+
+
+COLORFABB = """<h1 class="page-title"><span>PLA/PHA STANDARD WHITE 1.75 / 750</span></h1>
+<span data-price-amount="22.372901" data-price-type="finalPrice"></span><span data-price-amount="18.49" data-price-type="basePrice"></span>
+<div class="stock unavailable" title="Availability"><span>Out of stock</span></div><td data-th="EAN">8719033551008</td>"""
+
+WOO = """<h1 class="product_title entry-title">Easy PETG Filament</h1>
+<form class="variations_form cart" data-product_variations="[{&quot;attributes&quot;:{&quot;attribute_pa_woocommercecolor&quot;:&quot;easy_petg-oligray&quot;,&quot;attribute_pa_waga&quot;:&quot;1-kg-en&quot;,&quot;attribute_pa_woocommercediam&quot;:&quot;175-mm-en&quot;},&quot;display_price&quot;:22.94,&quot;is_in_stock&quot;:true,&quot;sku&quot;:&quot;3S-PETG.E-OG-100-175&quot;,&quot;variation_id&quot;:11},{&quot;attributes&quot;:{&quot;attribute_pa_woocommercecolor&quot;:&quot;easy_petg-oligray&quot;,&quot;attribute_pa_waga&quot;:&quot;1-kg-en&quot;,&quot;attribute_pa_woocommercediam&quot;:&quot;285-mm-en&quot;},&quot;display_price&quot;:22.94,&quot;is_in_stock&quot;:true,&quot;sku&quot;:&quot;X285&quot;,&quot;variation_id&quot;:12}]">
+<select name="attribute_pa_woocommercecolor"><option value="">Choose</option><option value="easy_petg-oligray">Olive Gray RAL 7002</option></select>
+<select name="attribute_pa_waga"><option value="1-kg-en">1 kg</option></select>
+<select name="attribute_pa_woocommercediam"><option value="175-mm-en">1,75 mm</option><option value="285-mm-en">2,85 mm</option></select></form>"""
+
+ROSA = """<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Product","name":"FILAMENT 3D ReFill PETG Standard HS Dark Red (Refill 1kg / 1.75mm)","brand":{"@type":"Brand","name":"ROSA 3D Filaments"},"offers":[{"@type":"Offer","price":17.05,"priceCurrency":"EUR","availability":"https://schema.org/InStock","url":"/en/filament-3d-refill-petg-dark-red-refill-1kg-175mm"}]}]}</script>"""
+
+SPECTRUM = """<script type="application/ld+json">{"@context":"http://schema.org","@type":"Product","name":"Filament Spectrum PLA Premium 1.75mm DEEP BLACK 1kg","productID":"mpn:5903175657015","brand":{"@type":"Brand","name":"Spectrum Filaments"},"offers":[{"@type":"Offer","availability":"http://schema.org/InStock","price":"18.90","priceCurrency":"EUR"}]}</script>"""
+
+
+class TestNieuweWinkels(unittest.TestCase):
+    def test_colorfabb(self):
+        idx = {}
+        pz._uit_magento(COLORFABB, "https://colorfabb.com/pla-pha-standard-white-1-75-750", {"merk": "colorFabb", "categorie_extra": "filament"}, idx)
+        a = idx["ean:8719033551008"]
+        self.assertEqual((a["price"], a["stock"]), (22.37, False))
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual((p["brand"], p["material"], p["weight"], p["colorName"]), ("colorFabb", "PLA", 750, "Wit"))
+
+    def test_woocommerce(self):
+        idx = {}
+        n = pz._uit_woocommerce(WOO, "https://fiberlogy.com/en/product/easy-petg-filament/", {"merk": "Fiberlogy", "categorie_extra": "filament"}, idx)
+        self.assertEqual(n, 2)
+        a = idx["id:3S-PETG.E-OG-100-175"]
+        self.assertEqual((a["kleur"], a["price"]), ("Olive Gray RAL 7002", 22.94))
+        self.assertIn("attribute_pa_woocommercecolor=easy_petg-oligray", a["url"])
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertEqual((p["material"], p["weight"]), ("PETG", 1000))
+        b = idx["id:X285"]
+        self.assertIsNone(pz.herken_filament(b["title"], b["categorie"], b["brand"], b["kleur"]))  # 2,85 mm
+
+    def test_rosa_relatieve_url_en_spectrum_ean(self):
+        idx = {}
+        pz._uit_jsonld(ROSA, "https://www.rosa3d.pl/en/x", {"merk": "Rosa3D", "categorie_extra": "filament"}, idx)
+        a = next(iter(idx.values()))
+        self.assertEqual(a["url"], "https://www.rosa3d.pl/en/filament-3d-refill-petg-dark-red-refill-1kg-175mm")
+        p = pz.herken_filament(a["title"], a["categorie"], a["brand"], a["kleur"])
+        self.assertNotIn("(", p["name"])
+        idx = {}
+        pz._uit_jsonld(SPECTRUM, "https://shop.spectrumfilaments.com/p", {"merk": "Spectrum", "categorie_extra": "filament"}, idx)
+        self.assertIn("ean:5903175657015", idx)
+
+
 if __name__ == "__main__":
     unittest.main()
