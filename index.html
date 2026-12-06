@@ -54,9 +54,14 @@ a { color: inherit; }
 .nav { display: flex; align-items: center; gap: 22px; font-size: 14px; }
 .nav a { text-decoration: none; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
+.nav a.amznav { color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 600; white-space: nowrap; }
+.nav a.amznav:hover { border-color: #ff9900; }
+.amzbalk { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.amzbalk a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid #ff9900; }
+.amzbalk small { font-size: 11px; }
 .live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
-@media (max-width: 720px) { .nav a { display: none; } }
+@media (max-width: 720px) { .nav a { display: none; } .nav a.amznav { display: inline-block; padding: 5px 10px; font-size: 13px; } .mob-weg { display: none; } }
 
 /* Hero */
 .hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden;
@@ -251,6 +256,7 @@ footer .populair a { color: var(--muted); }
       <a href="#vergelijk">Vergelijken</a>
       <a href="#hoe-het-werkt">Hoe het werkt</a>
       <a href="/gids/">Gidsen</a>
+      <a class="amznav" id="amznav" href="https://www.amazon.nl/s?k=3d+printer+filament&amp;tag=spoelprijs-21" target="_blank" rel="sponsored nofollow noopener"><span class="mob-weg">Filament op </span>Amazon</a>
       <span class="live" id="live"><i></i><span>Bijgewerkt</span></span>
     </nav>
   </div>
@@ -320,6 +326,7 @@ footer .populair a { color: var(--muted); }
     <h2 id="titel">Alle filamenten</h2>
     <p id="count" aria-live="polite"></p>
   </div>
+  <div class="amzbalk"><span>Liever bij Amazon bestellen? Daar staan ook vaak filamentaanbiedingen.</span><span><a id="amzbalk" href="https://www.amazon.nl/s?k=3d+printer+filament&amp;tag=spoelprijs-21" target="_blank" rel="sponsored nofollow noopener">Bekijk <span id="amzmat">filament</span> op Amazon.nl →</a> <small>advertentielink</small></span></div>
   <div class="list" id="list"></div>
   <div class="more" id="more" hidden><button type="button" id="morebtn">Toon meer filamenten</button></div>
   <section class="soon" id="soon" hidden>
@@ -761,6 +768,10 @@ function start(data) {
       if (state.sort === "name") return (x.p.brand + x.p.name).localeCompare(y.p.brand + y.p.name);
       return x.a.perKg - y.a.perKg;
     });
+    // Amazon-links volgen het gekozen materiaal (zoekpagina met onze partner-tag)
+    var amzMat = state.mat === "Alles" ? "" : (state.mat === "Mat" ? "matte PLA" : state.mat);
+    var amzUrl = "https://www.amazon.nl/s?k=" + encodeURIComponent(((amzMat ? amzMat + " " : "") + "3d printer filament").trim()) + "&tag=" + AMAZON_TAG;
+    $("amzbalk").href = amzUrl; $("amznav").href = amzUrl; $("amzmat").textContent = amzMat ? amzMat + "-filament" : "filament";
     $("titel").textContent = (state.mat === "Alles" ? "Alle filamenten" : (state.mat === "Mat" ? "Matte filamenten" : state.mat + "-filament")) + (state.kleur ? " · " + state.kleur.toLowerCase() : "");
     $("count").textContent = met.length + (met.length === 1 ? " filament" : " filamenten") + " · " + (state.ship ? "inclusief" : "exclusief") + " verzendkosten";
     $("list").innerHTML = met.length ? met.slice(0, state.toon).map(rij).join("") :
