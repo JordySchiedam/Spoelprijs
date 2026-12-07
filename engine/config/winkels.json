@@ -232,7 +232,7 @@
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {"dagen": [3, 10], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -257,7 +257,7 @@
   },
   "snapmaker-eu": {
     "naam": "Snapmaker EU",
-    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
+    "levertijd": {"dagen": [3, 9], "bron": "winkel"},
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -388,7 +388,7 @@
   },
   "elegoo-eu": {
     "naam": "Elegoo EU",
-    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
+    "levertijd": {"dagen": [3, 7], "bron": "winkel"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.elegoo.com",
@@ -425,7 +425,7 @@
   },
   "polymaker-eu": {
     "naam": "Polymaker EU",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {"dagen": [2, 3], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.polymaker.com/en-eu",
@@ -442,7 +442,7 @@
   },
   "colorfabb": {
     "naam": "colorFabb",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {"dagen": [1, 2], "bron": "winkel"},
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "magento",
@@ -541,7 +541,7 @@
   },
   "fillamentum": {
     "naam": "Fillamentum",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {"dagen": [2, 4], "bron": "winkel"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.fillamentum.com",

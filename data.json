@@ -170,7 +170,7 @@
    "lever": {
     "dagen": [
      3,
-     5
+     10
     ],
     "bron": "schatting"
    }
@@ -208,9 +208,9 @@
    "lever": {
     "dagen": [
      3,
-     7
+     9
     ],
-    "bron": "schatting"
+    "bron": "winkel"
    }
   },
   "creality-eu": {
@@ -290,7 +290,7 @@
      3,
      7
     ],
-    "bron": "schatting"
+    "bron": "winkel"
    }
   },
   "anycubic-eu": {
@@ -315,8 +315,8 @@
    "land": "NL",
    "lever": {
     "dagen": [
-     3,
-     5
+     2,
+     3
     ],
     "bron": "schatting"
    }
@@ -337,7 +337,7 @@
      1,
      2
     ],
-    "bron": "schatting"
+    "bron": "winkel"
    }
   },
   "fiberlogy": {
@@ -404,10 +404,10 @@
    "land": "CZ",
    "lever": {
     "dagen": [
-     3,
-     5
+     2,
+     4
     ],
-    "bron": "schatting"
+    "bron": "winkel"
    }
   },
   "nozzlelab": {
