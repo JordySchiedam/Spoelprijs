@@ -550,3 +550,21 @@ class TestBundels(unittest.TestCase):
         for t, (g, r) in gevallen.items():
             p = pz.herken_filament(t, "filament")
             self.assertEqual((p["weight"], p.get("rollen")), (g, r), t)
+
+
+class TestBolTitels(unittest.TestCase):
+    def test_merkloos_wordt_overig(self):
+        p = pz.herken_filament("1KG Zwarte PLA+ Filament – Hoogwaardig Extra Sterk 1.75mm", "filament")
+        self.assertEqual(p["brand"], "Overig")
+        self.assertNotIn("– –", p["name"])
+
+    def test_eerste_merk_wint(self):
+        p = pz.herken_filament("FormFutura EasyFil ePETG Filament 1.75mm 1kg - Traffic Red - Bambu Coil", "filament")
+        self.assertEqual(p["brand"], "FormFutura")
+
+    def test_opbergzakken_geen_filament(self):
+        self.assertIsNone(pz.herken_filament("20 stuks - vacuüm opbergzakken voor filament 1kg PETG", "filament"))
+
+    def test_nx_vooraan_is_bundel(self):
+        p = pz.herken_filament("5X Zwarte PLA+ Filament 1kg – Hoogwaardig", "filament")
+        self.assertEqual((p["rollen"], p["weight"]), (5, 5000))

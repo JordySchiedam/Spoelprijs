@@ -227,7 +227,14 @@ MERKEN = {
     "3djake": "3DJake", "1233d": "123-3D", "spectrum": "Spectrum", "spectrumfilaments": "Spectrum", "rosa3d": "Rosa3D", "rosa3dfilaments": "Rosa3D", "verbatim": "Verbatim", "tm3d": "TM3D",
     "anycubic": "Anycubic", "geeetech": "Geeetech", "jayo": "JAYO", "overture": "Overture", "fillamentum": "Fillamentum",
     "extrudr": "Extrudr", "azurefilm": "AzureFilm", "dremel": "Dremel", "dremeldigilab": "Dremel", "filamentz": "Filamentz",
+    "eryone": "Eryone", "winkle": "Winkle", "maertz": "Maertz", "gembird": "Gembird", "formfutura": "FormFutura",
+    "sainsmart": "SainSmart", "renkforce": "Renkforce", "valedelucs": "ValeDelucs", "primacreator": "PrimaCreator",
+    "filoalfa": "FiloAlfa", "creatbot": "CreatBot", "nobufil": "Nobufil", "devil": "Devil Design", "devildesign": "Devil Design",
 }
+# Eerste titelwoord dat géén merk is (bol-titels zonder merk: "PLA Silk ...", "1KG Zwarte PLA+", "3D-filament ...")
+GEEN_MERK = {"pla", "petg", "abs", "asa", "tpu", "tpe", "silk", "matte", "mat", "zwarte", "zwart", "witte", "wit",
+             "filament", "filaments", "3d", "dual", "multicolor", "premium", "hoogwaardig", "nieuw", "new", "set",
+             "navulling", "refill", "rainbow", "regenboog", "carbon", "high", "speed", "hs", "hyper", "pro", "the"}
 
 
 # Engelse basiskleuren in het Nederlands, zodat "Black" en "Zwart" hetzelfde filament zijn
@@ -289,7 +296,7 @@ def _rollen(titel: str, gewicht: int) -> tuple[int, int]:
     m = re.search(r"(\d+)\s*[x×]\s*\d+(?:\.\d+)?\s*(kg|g)\b", t)
     if m:
         return int(m.group(1)), gewicht
-    m = (re.search(r"\*\s*(\d{1,2})\b", t)
+    m = (re.search(r"\*\s*(\d{1,2})\b", t) or re.search(r"^\s*(\d{1,2})\s*[x×]\s", t)
          or re.search(r"\b(\d{1,2})\s*-?\s*(?:pack|pak|pcs|pieces|stuks|rollen|rolls|spools|spoelen)\b", t)
          or re.search(r"\b(?:set|pack|pak|bundel|bundle)\s+(?:van|of)\s+(\d{1,2})\b", t))
     if m and 2 <= int(m.group(1)) <= 20:
@@ -314,6 +321,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None  # andere diameter
     if re.search(r"random\s*colou?r|mystery|willekeurig|verrassing", laag):
         return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
+    if re.search(r"vacu[uü]m|opbergza|bewaarza|\bzakken\b", laag):
+        return None  # opbergzakken voor filament
     if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d{2,}\b|\b\d{1,2}\s*x\s*(re)?fill|\bkobra\b|\bace\s*2\b", laag):
         return None  # geen filament (hars, korrels), refill-multipacks of printerbundels
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
@@ -335,9 +344,14 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
 
     if not merk:  # geen merk meegegeven: zoek een bekend merk in de titel, anders het eerste woord
         woorden = re.findall(r"[\w+-]+", titel)
-        paren = [a + b for a, b in zip(woorden, woorden[1:])]
-        merk = next((titel_w for titel_w in paren + woorden if re.sub(r"[^a-z0-9]", "", titel_w.lower()) in MERKEN), "")
-        merk = MERKEN.get(re.sub(r"[^a-z0-9]", "", merk.lower()), "") if merk else (woorden[0] if woorden else "")
+        sleutels = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in woorden]
+        # per positie eerst het woordpaar ("Bambu Lab"), dan het woord: het eerste merk in de titel wint
+        merk = next((MERKEN[k] for i in range(len(sleutels))
+                     for k in (sleutels[i] + (sleutels[i + 1] if i + 1 < len(sleutels) else ""), sleutels[i]) if k in MERKEN), "")
+        if not merk:
+            eerste = woorden[0] if woorden else ""
+            goed = re.fullmatch(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ&+-]{2,}", eerste) and eerste.lower().strip("+-") not in GEEN_MERK
+            merk = eerste if goed else "Overig"
     # "Silk - Cyaan" als kleur: het eerste deel hoort bij de naam
     extra = ""
     if " - " in kleurnaam:
@@ -365,7 +379,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     naam = re.sub(r"\b\d*\s*-?\s*deals?\b|\b1[.,]75\b", " ", naam, flags=re.I)  # Anycubic "10- Deals", losse "1.75"
     naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
     naam = re.sub(r"[™®]", " ", naam)
-    naam = re.sub(r"\*\s*\d{1,2}\b|\b\d{1,2}\s*[x×]\s*(?=\s|$)|\b\d{1,2}\s*-?\s*(pack|pak|pcs|stuks|rollen|rolls|spools)\b", " ", naam, flags=re.I)
+    naam = re.sub(r"^\s*\d{1,2}\s*[x×]\s|\*\s*\d{1,2}\b|\b\d{1,2}\s*[x×]\s*(?=\s|$)|\b\d{1,2}\s*-?\s*(pack|pak|pcs|stuks|rollen|rolls|spools)\b", " ", naam, flags=re.I)
     naam = re.sub(r"\(\s*\)", " ", naam)
     naam = re.sub(r"\[[^\]]*%[^\]]*\]|\(\s*-?\d+\s*%[^)]*\)", " ", naam)  # "[-28% OFF]", "(-50%)"
     naam = re.sub(r"\(?\b(new|old)\s+packaging\b\)?", " ", naam, flags=re.I)  # zelfde filament, andere doos
@@ -375,6 +389,10 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         naam = re.sub(r"\bwith\s+spool\b", " ", naam, flags=re.I)  # Bambu/Elegoo: gewone rol (tegenover "Refill")
     naam = re.sub(r"^\s*spool\s+|\s+spool\s*(?=\(|$)", " ", naam.strip(), flags=re.I)  # "Easy PLA Spool"
     naam = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", naam, flags=re.I)  # "Refill Refill"
+    # bol-titels: reclamezinnen en de streepjes die overblijven na het weghalen van merk/gewicht/1.75 mm
+    naam = re.sub(r"\b(morgen\s+in\s+huis|snelle\s+levering|voor\s+(en\s+|&\s+)?(3d|fdm)\b.*|voor\s*$)", " ", naam, flags=re.I)
+    naam = re.sub(r"\(\s*[-–\s]*\)", " ", naam)
+    naam = re.sub(r"(\s*[-–]\s*){2,}", " – ", naam)
     naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–")) or materiaal
     kleurnaam = kleur_nl(kleurnaam)
     p = {"brand": merk_canon(merk or titel.split()[0]), "name": naam, "material": materiaal,
@@ -911,6 +929,7 @@ def _bol(w: dict, ophaler: "Ophaler") -> dict:
                     "price": prijs, "stock": True, "url": pr.get("url") or f"https://www.bol.com/nl/nl/s/?searchtext={ean}",
                     "ship": None, "title": titel, "ean": ean, "feed_id": ean,
                     "brand": "", "kleur": "", "categorie": "filament" if "filament" in term else "",
+                    "max_kg": w.get("max_prijs_per_kg"),
                 })
             if len(resultaten) < 50:
                 break

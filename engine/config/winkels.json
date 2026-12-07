@@ -273,6 +273,7 @@
     "naam": "bol",
     "type": "catalogus",
     "methode": "bol",
+    "max_prijs_per_kg": 120,
     "affiliate": true,
     "client_id_env": "BOL_CLIENT_ID",
     "secret_env": "BOL_CLIENT_SECRET",
