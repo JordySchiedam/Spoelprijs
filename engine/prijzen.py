@@ -283,6 +283,9 @@ def _gewicht_gram(tekst: str) -> int | None:
 
 def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str = "", extra: str = "") -> dict | None:
     """Maakt van een feedregel een productbeschrijving, of None als het geen 1,75 mm-filamentrol is."""
+    # Joybuy-samenwerkingen: "JOYBUY x ANYCUBIC", "JOYBUY&Creality", "ANYCUBICxJOYBUY" -> alleen het merk
+    titel = re.sub(r"\bjoybuy\s*(?:x|&)\s*|\s*(?:x|&)\s*joybuy\b", " ", titel, flags=re.I)
+    titel = re.sub(r"\b(3d-?)?print(er)?filament\b", "filament", titel, flags=re.I)
     tekst = f"{titel} {categorie}"
     laag = tekst.lower()
     if "filament" not in laag:
@@ -932,6 +935,31 @@ def _woo_store(w: dict, ophaler: "Ophaler") -> dict:
     return index
 
 
+def _zoek_urls(w: dict, ophaler: "Ophaler") -> list[str]:
+    """Productlinks uit de zoekresultaten van een winkel (voor winkels zonder feed of sitemap).
+    w["zoekpaginas"]: URL's met {pagina}; w["link_patroon"]: regex voor productpaden;
+    w["zoek_max"]: hoeveel resultaatpagina's per zoekterm (standaard 6)."""
+    patroon = re.compile(w["link_patroon"])
+    filter_ = re.compile(w.get("url_filter", "filament"), re.I)
+    uitsluiten = re.compile(w["url_uitsluiten"], re.I) if w.get("url_uitsluiten") else None
+    gezien: dict[str, None] = {}
+    for zoek in w["zoekpaginas"]:
+        for n in range(1, w.get("zoek_max", 6) + 1):
+            try:
+                html = ophaler.haal(zoek.format(pagina=n)).decode("utf-8", "replace")
+            except Exception:  # noqa: BLE001
+                break
+            nieuw = 0
+            for pad in patroon.findall(html):
+                url = urllib.parse.urljoin(w["url"], pad)
+                if url not in gezien and filter_.search(url) and not (uitsluiten and uitsluiten.search(url)):
+                    gezien[url] = None
+                    nieuw += 1
+            if not nieuw:
+                break
+    return list(gezien)[: w.get("max_paginas", 400)]
+
+
 def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
     """Geeft (index, samenvatting) terug voor een winkel van type "catalogus"."""
     methode = w.get("methode")
@@ -952,6 +980,10 @@ def lees_catalogus(w: dict, ophaler: "Ophaler") -> tuple[dict, str]:
             raise ValueError("sitemap gaf geen bruikbare productpagina's (geblokkeerd of ander formaat?)")
     elif methode == "categorie":
         paginas = list(w["paginas"])
+    elif methode == "zoek":
+        paginas = _zoek_urls(w, ophaler)
+        if not paginas:
+            raise ValueError("zoekpagina's gaven geen productlinks (geblokkeerd of ander formaat?)")
     else:
         raise ValueError(f"onbekende catalogusmethode {methode}")
     fouten = 0

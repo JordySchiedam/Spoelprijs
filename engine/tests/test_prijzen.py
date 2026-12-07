@@ -516,3 +516,22 @@ class TestNaamOpschonen(unittest.TestCase):
         idx = {}
         pz._aanbod(idx, {"price": 104, "title": "Anycubic PLA Basic 1kg", "categorie": "filament", "feed_id": "1", "max_kg": 50})
         self.assertEqual(idx, {})
+
+
+class TestZoekMethode(unittest.TestCase):
+    def test_links_uit_zoekpaginas(self):
+        paginas = {
+            "https://x.nl/s?k=filament&page=1": b'<a href="/dp/esun-pla-zwart/1">a</a><a href="/dp/philips-hue-filamentlamp/2">b</a>',
+            "https://x.nl/s?k=filament&page=2": b'<a href="/dp/esun-pla-zwart/1">a</a>',
+        }
+
+        class F:
+            def haal(self, url):
+                return paginas.get(url, b"")
+        w = {"url": "https://x.nl", "zoekpaginas": ["https://x.nl/s?k=filament&page={pagina}"],
+             "link_patroon": r"/dp/[a-z0-9-]+/\d+", "url_filter": "filament|pla", "url_uitsluiten": "lamp|hue"}
+        self.assertEqual(pz._zoek_urls(w, F()), ["https://x.nl/dp/esun-pla-zwart/1"])
+
+    def test_joybuy_naam(self):
+        p = pz.herken_filament("JOYBUY x ANYCUBIC PLA Basic printfilament, 1 kg spoel, 1,75 mm diameter - Zwart", "filament")
+        self.assertEqual((p["brand"], p["name"]), ("Anycubic", "PLA Basic"))

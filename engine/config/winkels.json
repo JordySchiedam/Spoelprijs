@@ -472,5 +472,37 @@
     "url": "https://nozzlelab.eu",
     "max_paginas": 30,
     "titel_uitsluiten": "resin|nozzle|bundle|sample"
+  },
+  "joybuy": {
+    "naam": "Joybuy",
+    "type": "catalogus",
+    "methode": "zoek",
+    "affiliate": false,
+    "url": "https://www.joybuy.nl",
+    "zoekpaginas": [
+      "https://www.joybuy.nl/s?k=filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=3d+filament+pla&page={pagina}",
+      "https://www.joybuy.nl/s?k=petg+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=abs+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=asa+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=tpu+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=esun+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=anycubic+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=creality+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=elegoo+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=sunlu+filament&page={pagina}",
+      "https://www.joybuy.nl/s?k=polymaker+filament&page={pagina}"
+    ],
+    "link_patroon": "/dp/[a-z0-9-]+/\\d+",
+    "url_filter": "filament|pla|petg|abs|asa|tpu",
+    "url_uitsluiten": "lamp|hue|aigostar|nedis|led-|gloei",
+    "zoek_max": 6,
+    "max_paginas": 350,
+    "categorie_extra": "filament",
+    "auto_catalogus": true,
+    "verzending": 3.99,
+    "gratis_vanaf": 29,
+    "land": "NL",
+    "_opmerking": "Joybuy (JD.com) Benelux. Geen sitemap; productlinks uit de zoekresultaten, prijzen uit JSON-LD op de productpagina (incl. btw, met EAN). Verzending € 3,99, gratis vanaf € 29 voor producten verkocht door Joybuy (klantenservice > Verzendbeleid, 7 dec 2026). Affiliate via Awin (Joybuy BNL, aangevraagd 7 dec 2026): zodra goedgekeurd affiliate_sjabloon invullen."
   }
 }
