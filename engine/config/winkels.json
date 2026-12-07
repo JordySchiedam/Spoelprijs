@@ -11,7 +11,13 @@
     "verzending": 3.99,
     "gratis_vanaf": 20,
     "_opmerking": "Niet scrapen. Prijzen handmatig of later via de Amazon-API. Verzendkosten controleren.",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 2.99,
+      "gratis_vanaf": 20,
+      "bron": "Amazon.nl naar België: gratis vanaf € 20, anders € 2,99 (bstore.nl, overzicht Amazon-leveringen)",
+      "zeker": true
+    }
   },
   "3djake": {
     "naam": "3DJake",
@@ -42,7 +48,13 @@
       "auto_catalogus": true,
       "auto_max": 2000
     },
-    "land": "AT"
+    "land": "AT",
+    "be": {
+      "verzending": 6.9,
+      "gratis_vanaf": 54.9,
+      "bron": "3djake.be: gratis standaardverzending vanaf € 54,90, anders € 6,90",
+      "zeker": true
+    }
   },
   "fepshop": {
     "naam": "FEPshop",
@@ -83,10 +95,16 @@
     "naam": "123-3D",
     "type": "html",
     "affiliate": false,
-    "verzending": 4.99,
-    "gratis_vanaf": 50,
-    "_opmerking": "Verzendkosten controleren.",
-    "land": "NL"
+    "verzending": 5.95,
+    "gratis_vanaf": null,
+    "_opmerking": "Verzendkosten controleren. Verzending NL en BE: € 5,95 t/m € 50, € 4,95 daarboven, nooit gratis (123-3d.nl/page/info_levering.html, 7 dec 2026).",
+    "land": "NL",
+    "be": {
+      "verzending": 5.95,
+      "gratis_vanaf": null,
+      "bron": "123-3d.nl/page/info_levering.html: België € 5,95 t/m € 50, € 4,95 daarboven (hier € 5,95 aangehouden)",
+      "zeker": true
+    }
   },
   "makerpoint": {
     "naam": "MakerPoint",
@@ -95,7 +113,13 @@
     "verzending": 5.95,
     "gratis_vanaf": 75,
     "_opmerking": "Verzendkosten controleren.",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 12.1,
+      "gratis_vanaf": null,
+      "bron": "makerpoint.nl klantenservice: België € 10 excl. btw (€ 12,10 incl.) tot 23 kg",
+      "zeker": true
+    }
   },
   "creality": {
     "naam": "Creality",
@@ -136,7 +160,13 @@
     "verzending": 6.95,
     "gratis_vanaf": null,
     "_opmerking": "Productpagina's met JSON-LD (incl. EAN). Verzending €6,95 staat in hun eigen productdata; een gratis-drempel is niet bekend.",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 6.95,
+      "gratis_vanaf": 99,
+      "bron": "Belgische klanten via 3dfanshop.be: gratis vanaf € 99; tarief daaronder niet gevonden (schatting)",
+      "zeker": false
+    }
   },
   "tm3d": {
     "naam": "TM3D",
@@ -149,7 +179,13 @@
     "verzending": 5.95,
     "gratis_vanaf": null,
     "_opmerking": "Verzendkosten onder de drempel niet gevonden; dit is een schatting, controleren bij een bestelling.",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 4.95,
+      "gratis_vanaf": 99,
+      "bron": "tm3dfilament.com: € 4,95 (0,5–9,5 kg), gratis vanaf € 99; land niet vermeld (schatting)",
+      "zeker": false
+    }
   },
   "filamentz": {
     "naam": "Filamentz",
@@ -161,7 +197,13 @@
     "verzending": 5.95,
     "gratis_vanaf": 75,
     "_opmerking": "Verzending NL €5,95, gratis vanaf €75 (filamentz.nl/pages/levertijd-verzendkosten).",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 6.95,
+      "gratis_vanaf": 150,
+      "bron": "filamentz.nl/pages/levertijd-verzendkosten: België € 6,95, gratis vanaf € 150",
+      "zeker": true
+    }
   },
   "discountoffice": {
     "naam": "DiscountOffice",
@@ -177,8 +219,9 @@
     "auto_catalogus": true,
     "verzending": 6.29,
     "gratis_vanaf": null,
-    "_opmerking": "Vaste order- en verzendkosten €6,29 incl. btw per bestelling (discountoffice.nl/verzendkosten). JSON-LD-prijzen zijn incl. btw.",
-    "land": "NL"
+    "_opmerking": "Vaste order- en verzendkosten €6,29 incl. btw per bestelling (discountoffice.nl/verzendkosten). JSON-LD-prijzen zijn incl. btw. Levert niet naar België: Belgische klanten bestellen bij het aparte DiscountOffice.be.",
+    "land": "NL",
+    "be": false
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
@@ -252,7 +295,13 @@
     "verzending": 2.99,
     "gratis_vanaf": 25,
     "_opmerking": "Marketing Catalog API van bol (geen scraping). Secrets: BOL_CLIENT_ID, BOL_CLIENT_SECRET, BOL_SITE_ID. Verzending: schatting (gratis vanaf €25 bij bol zelf; partners kunnen afwijken).",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 2.99,
+      "gratis_vanaf": 25,
+      "bron": "bol.com/be: gratis vanaf € 25, anders € 2,99 (bij bol zelf)",
+      "zeker": true
+    }
   },
   "coolblue": {
     "naam": "Coolblue",
@@ -280,7 +329,13 @@
     "auto_max": 400,
     "_opmerking": "Awin-adverteerder 85161 (Coolblue NL), volledige NL-feed. Normale verzending is altijd gratis (algemene voorwaarden Coolblue). Coolblue zet het gewicht niet in de feed; zonder gewicht in titel/omschrijving wordt 1 kg aangenomen.",
     "standaard_gewicht": 1000,
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 0,
+      "gratis_vanaf": 0,
+      "bron": "Coolblue België: gratis bezorging",
+      "zeker": false
+    }
   },
   "esun-eu": {
     "naam": "eSUN",
@@ -370,7 +425,13 @@
     "verzending": 5.95,
     "gratis_vanaf": 75,
     "_opmerking": "Officiële colorFabb-webshop (Belfeld, NL), Magento. Elke kleur/maat heeft een eigen pagina; ~630 pagina's met 1,75 mm. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
-    "land": "NL"
+    "land": "NL",
+    "be": {
+      "verzending": 0,
+      "gratis_vanaf": 0,
+      "bron": "colorFabb: gratis verzending naar België vanaf 1 spoel (geldt niet voor samples)",
+      "zeker": true
+    }
   },
   "fiberlogy": {
     "naam": "Fiberlogy",
@@ -471,7 +532,13 @@
     "_opmerking": "Nederlandse webshop (Den Haag, december 2026), WooCommerce. Gelezen via de Store API (/wp-json/wc/store/v1/products, 100 per verzoek, prijs incl. btw). Verzending € 7,50, gratis vanaf € 75 (NL en BE), volgens de productpagina (6 dec 2026).",
     "url": "https://nozzlelab.eu",
     "max_paginas": 30,
-    "titel_uitsluiten": "resin|nozzle|bundle|sample"
+    "titel_uitsluiten": "resin|nozzle|bundle|sample",
+    "be": {
+      "verzending": 7.5,
+      "gratis_vanaf": 75,
+      "bron": "nozzlelab.eu productpagina: € 7,50, gratis vanaf € 75 voor Nederland en België",
+      "zeker": true
+    }
   },
   "joybuy": {
     "naam": "Joybuy",
@@ -503,6 +570,12 @@
     "verzending": 3.99,
     "gratis_vanaf": 29,
     "land": "NL",
-    "_opmerking": "Joybuy (JD.com) Benelux. Geen sitemap; productlinks uit de zoekresultaten, prijzen uit JSON-LD op de productpagina (incl. btw, met EAN). Verzending € 3,99, gratis vanaf € 29 voor producten verkocht door Joybuy (klantenservice > Verzendbeleid, 7 dec 2026). Affiliate via Awin (Joybuy BNL, aangevraagd 7 dec 2026): zodra goedgekeurd affiliate_sjabloon invullen."
+    "_opmerking": "Joybuy (JD.com) Benelux. Geen sitemap; productlinks uit de zoekresultaten, prijzen uit JSON-LD op de productpagina (incl. btw, met EAN). Verzending € 3,99, gratis vanaf € 29 voor producten verkocht door Joybuy (klantenservice > Verzendbeleid, 7 dec 2026). Affiliate via Awin (Joybuy BNL, aangevraagd 7 dec 2026): zodra goedgekeurd affiliate_sjabloon invullen.",
+    "be": {
+      "verzending": 3.99,
+      "gratis_vanaf": 29,
+      "bron": "Joybuy Benelux verzendbeleid: € 3,99, gratis vanaf € 29 (beleid geldt voor de Benelux)",
+      "zeker": false
+    }
   }
 }

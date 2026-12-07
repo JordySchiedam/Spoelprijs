@@ -326,6 +326,7 @@ footer .populair a { color: var(--muted); }
       <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
       <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
       <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
+      <label class="switch" for="belgie" title="Rekent met de verzendkosten naar België en verbergt winkels die niet naar België leveren"><input type="checkbox" id="belgie"> Ik woon in België</label>
     </div>
   </div>
 </div>
@@ -462,8 +463,8 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", voorraad: false, matte: false, bundel: false, sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
-  try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; } } catch (e) {}
+  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", voorraad: false, matte: false, bundel: false, sort: "kg", mat: "Alles", ship: true, prime: false, be: false, open: {}, toon: PAGINA };
+  try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; state.be = s.be === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -471,11 +472,15 @@ function start(data) {
   var AMAZON_TAG = "spoelprijs-21";
   function amazonZoek(p) { return "https://www.amazon.nl/s?k=" + encodeURIComponent(p.brand + " " + p.name + " " + (p.colorName || "") + " filament") + "&tag=" + AMAZON_TAG; }
   function amazonLink(p, kort) { return '<a class="amz" href="' + esc(amazonZoek(p)) + '" target="_blank" rel="sponsored nofollow noopener">' + (kort ? "Op Amazon" : "Ook bekijken op Amazon.nl") + ' <span aria-hidden="true">→</span></a>' + (kort ? "" : '<span class="adinline">advertentielink</span>'); }
-  function verzend(o) { if (o.shop === "amazon" && state.prime) return 0; var s = shops[o.shop] || {}; return (s.freeFrom != null && o.price >= s.freeFrom) ? 0 : (s.ship || 0); }
+  // België: eigen tarief per winkel (shops[k].be), be === null = levert niet naar België, geen be = zelfde als NL (niet nagekeken)
+  function tarief(shop) { var s = shops[shop] || {}; return state.be && s.be ? s.be : s; }
+  function leverbaar(shop) { return !state.be || (shops[shop] || {}).be !== null; }
+  function beSchatting(shop) { var s = shops[shop] || {}; return state.be && !(s.be && s.be.zeker); }
+  function verzend(o) { if (o.shop === "amazon" && state.prime) return 0; var s = tarief(o.shop); return (s.freeFrom != null && o.price >= s.freeFrom) ? 0 : (s.ship || 0); }
   function total(o) { return o.price + (state.ship ? verzend(o) : 0); }
   function link(p, o) { return o.url || ((SEARCH[o.shop] || "#") + encodeURIComponent(p.brand + " " + p.name + " " + (p.colorName || ""))); }
   function zichtbareOffers(p) {
-    var o = p.offers || [];
+    var o = (p.offers || []).filter(function (x) { return leverbaar(x.shop); });
     return state.winkels.length ? o.filter(function (x) { return state.winkels.indexOf(x.shop) >= 0; }) : o;
   }
   function analyse(p) {
@@ -694,6 +699,7 @@ function start(data) {
     else if (u.get("materiaal") && mats.some(function (m) { return m[0] === u.get("materiaal"); })) state.mat = u.get("materiaal");
     if (u.get("mat") === "1") state.matte = true;
     $("matfilter").checked = !!state.matte;
+    if (u.get("land") === "be") { state.be = true; $("belgie").checked = true; herbereken(); }
     if (u.get("bundel") === "1") { state.bundel = true; $("bundelfilter").checked = true; }
     // ?merk=eSUN of ?merk=eSUN,SUNLU (ook hoofdletterongevoelig)
     if (u.get("merk")) {
@@ -717,6 +723,7 @@ function start(data) {
       if (state.mat !== "Alles") u.set("materiaal", state.mat);
       if (state.matte) u.set("mat", "1");
       if (state.bundel) u.set("bundel", "1");
+      if (state.be) u.set("land", "be");
       if (state.brands.length) u.set("merk", state.brands.join(","));
       if (state.winkels.length) u.set("winkel", alleNL(state.winkels) ? "nl" : state.winkels.join(","));
       if (state.kleur) u.set("kleur", state.kleur);
@@ -731,11 +738,13 @@ function start(data) {
   $("sort").addEventListener("change", function (e) { state.sort = e.target.value; bewaar(); render(); });
   $("ship").checked = state.ship;
   $("ship").addEventListener("change", function (e) { state.ship = e.target.checked; bewaar(); herbereken(); hero(); render(); });
+  $("belgie").checked = state.be;
+  $("belgie").addEventListener("change", function (e) { state.be = e.target.checked; bewaar(); schrijfUrl(); herbereken(); hero(); render(); });
   $("prime").checked = state.prime;
   $("prime").addEventListener("change", function (e) { state.prime = e.target.checked; bewaar(); herbereken(); hero(); render(); });
   $("morebtn").addEventListener("click", function () { state.toon += PAGINA; render(); });
   $("soonbtn").addEventListener("click", function () { var s = $("soon"); s.classList.toggle("open"); $("soonbtn").setAttribute("aria-expanded", s.classList.contains("open")); });
-  function bewaar() { try { localStorage.setItem("spoelprijs-filters", JSON.stringify({ sort: state.sort, ship: state.ship, prime: state.prime })); } catch (e) {} }
+  function bewaar() { try { localStorage.setItem("spoelprijs-filters", JSON.stringify({ sort: state.sort, ship: state.ship, prime: state.prime, be: state.be })); } catch (e) {} }
 
   function zoekPast(p) {
     var woorden = state.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -756,7 +765,7 @@ function start(data) {
         return '<tr class="' + (best ? "cheapest" : "") + '"><td><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + '</td>' +
           '<td><span class="stock ' + (o.stock ? "in" : "out") + '">' + (o.stock ? "Op voorraad" : "Niet op voorraad") + '</span>' +
           (o.stale ? '<span class="old">prijs van ' + new Date(o.checked).toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) + '</span>' : '') + '</td>' +
-          '<td class="r num">' + eur.format(o.price) + '</td><td class="r num">' + (v ? eur.format(v) : "gratis") + '</td>' +
+          '<td class="r num">' + eur.format(o.price) + '</td><td class="r num">' + (v ? eur.format(v) : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +
           '<td class="r num"><strong>' + eur.format(o.price + v) + '</strong></td><td class="r num">' + eur.format(total(o) / kg) + '</td>' +
           '<td><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
           (s.affiliate ? '<span class="ad">advertentielink</span>' : '') + '</td></tr>';
@@ -794,7 +803,7 @@ function start(data) {
     var amzUrl = "https://www.amazon.nl/s?k=" + encodeURIComponent(((amzMat ? amzMat + " " : "") + "3d printer filament").trim()) + "&tag=" + AMAZON_TAG;
     $("amzbalk").href = amzUrl; $("amznav").href = amzUrl; $("amzmat").textContent = amzMat ? amzMat + "-filament" : "filament";
     $("titel").textContent = (state.mat === "Alles" ? (state.matte ? "Matte filamenten" : "Alle filamenten") : (state.matte ? "Mat " : "") + state.mat + "-filament") + (state.kleur ? " · " + state.kleur.toLowerCase() : "") + (state.bundel ? " · bundels" : "");
-    $("count").textContent = met.length + (met.length === 1 ? " filament" : " filamenten") + " · " + (state.ship ? "inclusief" : "exclusief") + " verzendkosten";
+    $("count").textContent = met.length + (met.length === 1 ? " filament" : " filamenten") + " · " + (state.ship ? "inclusief" : "exclusief") + " verzendkosten" + (state.be ? " naar België" : "");
     $("list").innerHTML = met.length ? met.slice(0, state.toon).map(rij).join("") :
       '<div class="empty">Geen filament gevonden. Probeer een andere zoekterm, of kies ‘Alles’, ‘Alle merken’, ‘Alle winkels’ en ‘Alle kleuren’.</div>';
     $("more").hidden = met.length <= state.toon;

@@ -1227,7 +1227,11 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         "demo": False,
         "shops": {
             k: {"name": w["naam"], "affiliate": bool(w.get("affiliate")), "ship": w.get("verzending", 0), "freeFrom": w.get("gratis_vanaf"),
-                **({"land": w["land"]} if w.get("land") else {})}
+                **({"land": w["land"]} if w.get("land") else {}),
+                # België: eigen tarief, False = levert niet, geen sleutel = zelfde als NL (niet nagekeken)
+                **({"be": None} if w.get("be") is False else
+                   {"be": {"ship": w["be"].get("verzending", 0), "freeFrom": w["be"].get("gratis_vanaf"),
+                           "zeker": bool(w["be"].get("zeker", True))}} if isinstance(w.get("be"), dict) else {})}
             for k, w in winkels.items() if w.get("actief") is not False
         },
         "products": uit_producten,
