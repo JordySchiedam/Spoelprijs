@@ -568,3 +568,7 @@ class TestBolTitels(unittest.TestCase):
     def test_nx_vooraan_is_bundel(self):
         p = pz.herken_filament("5X Zwarte PLA+ Filament 1kg – Hoogwaardig", "filament")
         self.assertEqual((p["rollen"], p["weight"]), (5, 5000))
+
+    def test_kingroon_midden_in_titel(self):
+        p = pz.herken_filament("TPU Filament 1.75mm 1kg Kingroon – Flexibel – AMS Compatibel", "filament")
+        self.assertEqual(p["brand"], "Kingroon")

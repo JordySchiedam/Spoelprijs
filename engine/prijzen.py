@@ -229,7 +229,7 @@ MERKEN = {
     "extrudr": "Extrudr", "azurefilm": "AzureFilm", "dremel": "Dremel", "dremeldigilab": "Dremel", "filamentz": "Filamentz",
     "eryone": "Eryone", "winkle": "Winkle", "maertz": "Maertz", "gembird": "Gembird", "formfutura": "FormFutura",
     "sainsmart": "SainSmart", "renkforce": "Renkforce", "valedelucs": "ValeDelucs", "primacreator": "PrimaCreator",
-    "filoalfa": "FiloAlfa", "creatbot": "CreatBot", "nobufil": "Nobufil", "devil": "Devil Design", "devildesign": "Devil Design",
+    "filoalfa": "FiloAlfa", "creatbot": "CreatBot", "nobufil": "Nobufil", "kingroon": "Kingroon", "raise3d": "Raise3D", "devil": "Devil Design", "devildesign": "Devil Design",
 }
 # Eerste titelwoord dat géén merk is (bol-titels zonder merk: "PLA Silk ...", "1KG Zwarte PLA+", "3D-filament ...")
 GEEN_MERK = {"pla", "petg", "abs", "asa", "tpu", "tpe", "silk", "matte", "mat", "zwarte", "zwart", "witte", "wit",
