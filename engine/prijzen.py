@@ -281,6 +281,26 @@ def _gewicht_gram(tekst: str) -> int | None:
     return int(round(g)) if 100 <= g <= 10000 else None
 
 
+def _rollen(titel: str, gewicht: int) -> tuple[int, int]:
+    """Aantal rollen in een bundel en het totale gewicht.
+    "4 x 1 kg" (al opgeteld door _gewicht_gram), "*4", "4-pack", "4 rollen", "4 pcs", "set van 4"
+    en "bundle/value pack" van meerdere kilo's. Eén grote spoel (3 kg, 5 kg) is géén bundel."""
+    t = titel.lower().replace(",", ".")
+    m = re.search(r"(\d+)\s*[x×]\s*\d+(?:\.\d+)?\s*(kg|g)\b", t)
+    if m:
+        return int(m.group(1)), gewicht
+    m = (re.search(r"\*\s*(\d{1,2})\b", t)
+         or re.search(r"\b(\d{1,2})\s*-?\s*(?:pack|pak|pcs|pieces|stuks|rollen|rolls|spools|spoelen)\b", t)
+         or re.search(r"\b(?:set|pack|pak|bundel|bundle)\s+(?:van|of)\s+(\d{1,2})\b", t))
+    if m and 2 <= int(m.group(1)) <= 20:
+        n = int(m.group(1))
+        # gewicht in de titel is per rol (1 kg) of al het totaal (4 kg)?
+        return n, gewicht * n if gewicht <= 1500 else gewicht
+    if re.search(r"\b(bundle|bundel|value\s*pack|combo|multipack)\b", t) and gewicht >= 2000 and gewicht % 1000 == 0:
+        return gewicht // 1000, gewicht
+    return 1, gewicht
+
+
 def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str = "", extra: str = "") -> dict | None:
     """Maakt van een feedregel een productbeschrijving, of None als het geen 1,75 mm-filamentrol is."""
     # Joybuy-samenwerkingen: "JOYBUY x ANYCUBIC", "JOYBUY&Creality", "ANYCUBICxJOYBUY" -> alleen het merk
@@ -294,12 +314,15 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
         return None  # andere diameter
     if re.search(r"random\s*colou?r|mystery|willekeurig|verrassing", laag):
         return None  # verrassingspakketten: geen vaste kleur, niet eerlijk te vergelijken
-    if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d+\b|\b\d{1,2}\s*x\s*(re)?fill|\bkobra\b|\bace\s*2\b", laag):
-        return None  # geen filament (hars, korrels) of multipacks waarvan het gewicht per stuk geldt
+    if re.search(r"\bresin\b|\bhars\b|pellets?\b|granula(at|te)|\bmegapack\b|\*\s*\d{2,}\b|\b\d{1,2}\s*x\s*(re)?fill|\bkobra\b|\bace\s*2\b", laag):
+        return None  # geen filament (hars, korrels), refill-multipacks of printerbundels
     if re.search(r"\b(printer|nozzle|dryer|droger|hotend|extruder|pen|spoolholder|spoelhouder|sample|proef)\b", laag) and not re.search(r"\d\s*(kg|g)\b", laag):
         return None
     gewicht = _gewicht_gram(titel) or (_gewicht_gram(extra) if extra else None)  # extra: omschrijving uit de feed
     if not gewicht:
+        return None
+    rollen, gewicht = _rollen(titel, gewicht)
+    if gewicht > 20000:
         return None
     materiaal = next((m for patroon, m in MATERIALEN if re.search(patroon, titel, re.I)), None)
     if not materiaal:
@@ -342,6 +365,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     naam = re.sub(r"\b\d*\s*-?\s*deals?\b|\b1[.,]75\b", " ", naam, flags=re.I)  # Anycubic "10- Deals", losse "1.75"
     naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
     naam = re.sub(r"[™®]", " ", naam)
+    naam = re.sub(r"\*\s*\d{1,2}\b|\b\d{1,2}\s*[x×]\s*(?=\s|$)|\b\d{1,2}\s*-?\s*(pack|pak|pcs|stuks|rollen|rolls|spools)\b", " ", naam, flags=re.I)
+    naam = re.sub(r"\(\s*\)", " ", naam)
     naam = re.sub(r"\[[^\]]*%[^\]]*\]|\(\s*-?\d+\s*%[^)]*\)", " ", naam)  # "[-28% OFF]", "(-50%)"
     naam = re.sub(r"\(?\b(new|old)\s+packaging\b\)?", " ", naam, flags=re.I)  # zelfde filament, andere doos
     if re.search(r"\brefill\b", naam, re.I):
@@ -356,6 +381,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
          "color": hex_, "colorName": kleurnaam, "weight": gewicht}
     if mat:
         p["matte"] = True
+    if rollen > 1:
+        p["rollen"] = rollen
     if shore and materiaal in ("TPU", "TPE"):
         p["shore"] = shore.group(1) + "A"
     return p
@@ -1191,7 +1218,7 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
 
         # Ook producten zonder prijs gaan mee; de site toont die onderaan als "nog geen prijs"
         uit_producten.append({
-            k: prod[k] for k in ("id", "brand", "name", "material", "color", "colorName", "weight", "matte", "shore", "ean", "auto")
+            k: prod[k] for k in ("id", "brand", "name", "material", "color", "colorName", "weight", "rollen", "matte", "shore", "ean", "auto")
             if k in prod
         } | {"offers": aanbiedingen})
 

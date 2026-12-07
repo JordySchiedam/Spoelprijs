@@ -508,8 +508,9 @@ class TestNaamOpschonen(unittest.TestCase):
         self.assertEqual(self.naam("Elegoo PLA Basic Refill Refill 1kg"), "PLA Basic Refill")
         self.assertEqual(self.naam("Anycubic [-28% OFF] PLA Basic 1kg"), "PLA Basic")
 
-    def test_multipacks_en_bundels_weg(self):
-        self.assertIsNone(pz.herken_filament("Creality Hyper Value Pack PLA *4 1kg", "filament"))
+    def test_bundels_en_printerbundels(self):
+        p = pz.herken_filament("Creality Hyper Value Pack PLA *4 1kg", "filament")
+        self.assertEqual((p["weight"], p["rollen"], p["name"]), (4000, 4, "Hyper Value Pack PLA"))
         self.assertIsNone(pz.herken_filament("Anycubic ACE 2 Pro for Kobra 3 +petg*4 (-50%) 1kg", "filament"))
 
     def test_max_prijs_per_kg(self):
@@ -535,3 +536,17 @@ class TestZoekMethode(unittest.TestCase):
     def test_joybuy_naam(self):
         p = pz.herken_filament("JOYBUY x ANYCUBIC PLA Basic printfilament, 1 kg spoel, 1,75 mm diameter - Zwart", "filament")
         self.assertEqual((p["brand"], p["name"]), ("Anycubic", "PLA Basic"))
+
+
+class TestBundels(unittest.TestCase):
+    def test_rollen(self):
+        gevallen = {
+            "Sunlu PLA 4 x 1 kg zwart": (4000, 4),
+            "eSUN PLA+ 4-pack 1kg zwart filament": (4000, 4),
+            "Snapmaker SnapSpeed PLA Cmyk Lithophane Bundle 4kg": (4000, 4),
+            "Elegoo PLA 3kg zwart filament": (3000, None),
+            "Polymaker PolyTerra PLA 1kg": (1000, None),
+        }
+        for t, (g, r) in gevallen.items():
+            p = pz.herken_filament(t, "filament")
+            self.assertEqual((p["weight"], p.get("rollen")), (g, r), t)

@@ -324,6 +324,7 @@ footer .populair a { color: var(--muted); }
       <label class="switch" for="ship"><input type="checkbox" id="ship" checked> Incl. verzending</label>
       <label class="switch" for="voorraad"><input type="checkbox" id="voorraad"> Alleen op voorraad</label>
       <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
+      <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
       <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
     </div>
   </div>
@@ -461,7 +462,7 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", voorraad: false, matte: false, sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
+  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", voorraad: false, matte: false, bundel: false, sort: "kg", mat: "Alles", ship: true, prime: false, open: {}, toon: PAGINA };
   try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -522,7 +523,7 @@ function start(data) {
   function gewichtPast(p) { return !state.gewicht || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
   function filtersPassen(p) {
     return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) &&
-      (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && zoekPast(p);
+      (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && (!state.bundel || p.rollen > 1) && zoekPast(p);
   }
   function past(p, mat) { return mat === "Alles" || p.material === mat || (mat === "Mat" && p.matte); }
   // Kleurstaal: een gedraaid, 3D-geprint vaasje in de kleur van het filament
@@ -538,6 +539,8 @@ function start(data) {
       '<ellipse cx="20" cy="3.3" rx="6.2" ry="1.1" fill="rgba(0,0,0,.2)"/></svg>';
   }
   function gewicht(w) { var kg = w / 1000; return kg >= 1 ? kg.toLocaleString("nl-NL") + " kg" : w + " g"; }
+  // Bundels: "4 × 1 kg" in plaats van "4 kg"
+  function gewichtVan(p) { return p.rollen > 1 ? p.rollen + " × " + gewicht(Math.round(p.weight / p.rollen)) : gewicht(p.weight); }
 
   var alle = data.products.map(function (p) { return { p: p, a: analyse(p) }; });
   function herbereken() { alle.forEach(function (r) { r.a = analyse(r.p); }); }
@@ -547,17 +550,18 @@ function start(data) {
     var met = alle.filter(function (r) { return !r.a.none && r.a.best.stock; });
     var winkels = {}; met.forEach(function (r) { r.a.offers.forEach(function (o) { winkels[o.shop] = 1; }); });
     $("facts").innerHTML = '<span><b>' + met.length + '</b> filamenten met prijs</span><span><b>' + Object.keys(winkels).length + '</b> ' + (Object.keys(winkels).length === 1 ? 'winkel' : 'winkels') + '</span><span>Prijzen <b>incl. verzending</b></span>';
-    var top = met.slice().sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
+    var los = met.filter(function (r) { return !(r.p.rollen > 1); });  // goedkoopste kilo: losse rollen, geen bundels
+    var top = los.slice().sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
     if (!top) { $("deal").hidden = true; return; }
     var perMat = ["PLA", "PETG", "TPU"].map(function (m) {
-      var b = met.filter(function (r) { return r.p.material === m; }).sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
+      var b = los.filter(function (r) { return r.p.material === m; }).sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
       return b ? '<li data-id="' + esc(b.p.id) + '" data-mat="' + m + '"><span class="m">' + m + '</span><span class="n">' + esc(b.p.brand + " " + b.p.name) + '</span><span class="num">' + eur.format(b.a.perKg) + '</span></li>' : "";
     }).join("");
     var s = shops[top.a.best.shop] || {};
     $("deal").innerHTML = '<div class="lbl">Goedkoopste kilo van vandaag</div>' +
       '<div class="big"><span class="num">' + eur.format(top.a.perKg) + '</span><span class="unit">/ kg</span></div>' +
       '<div class="what">' + esc(top.p.brand + " " + top.p.name) + ' · ' + esc(top.p.colorName) + '</div>' +
-      '<div class="where">bij ' + esc(shopNaam(top.a.best.shop)) + ' · ' + gewicht(top.p.weight) + '</div>' +
+      '<div class="where">bij ' + esc(shopNaam(top.a.best.shop)) + ' · ' + gewichtVan(top.p) + '</div>' +
       '<div class="cta"><a class="go" href="' + esc(link(top.p, top.a.best)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Bekijk deal <span aria-hidden="true">→</span></a>' + (s.affiliate ? '<span class="ad" style="text-align:left">advertentielink</span>' : '') + '</div>' +
       '<ul aria-label="Goedkoopste per materiaal">' + perMat + '</ul>';
     Array.prototype.forEach.call($("deal").querySelectorAll("li"), function (li) {
@@ -678,6 +682,7 @@ function start(data) {
   $("kleur").addEventListener("change", function (e) { state.kleur = e.target.value; state.toon = PAGINA; render(); });
   $("gewicht").addEventListener("change", function (e) { state.gewicht = e.target.value; state.toon = PAGINA; render(); });
   $("matfilter").addEventListener("change", function (e) { state.matte = e.target.checked; state.toon = PAGINA; render(); });
+  $("bundelfilter").addEventListener("change", function (e) { state.bundel = e.target.checked; state.toon = PAGINA; render(); });
   $("voorraad").addEventListener("change", function (e) { state.voorraad = e.target.checked; state.toon = PAGINA; render(); });
 
   // Filters uit de adresbalk (?materiaal=PLA&merk=eSUN&kleur=Zwart&gewicht=1kg&q=silk&voorraad=1),
@@ -689,6 +694,7 @@ function start(data) {
     else if (u.get("materiaal") && mats.some(function (m) { return m[0] === u.get("materiaal"); })) state.mat = u.get("materiaal");
     if (u.get("mat") === "1") state.matte = true;
     $("matfilter").checked = !!state.matte;
+    if (u.get("bundel") === "1") { state.bundel = true; $("bundelfilter").checked = true; }
     // ?merk=eSUN of ?merk=eSUN,SUNLU (ook hoofdletterongevoelig)
     if (u.get("merk")) {
       var gevraagd = u.get("merk").split(",").map(function (x) { return x.trim().toLowerCase(); });
@@ -710,6 +716,7 @@ function start(data) {
       var u = new URLSearchParams();
       if (state.mat !== "Alles") u.set("materiaal", state.mat);
       if (state.matte) u.set("mat", "1");
+      if (state.bundel) u.set("bundel", "1");
       if (state.brands.length) u.set("merk", state.brands.join(","));
       if (state.winkels.length) u.set("winkel", alleNL(state.winkels) ? "nl" : state.winkels.join(","));
       if (state.kleur) u.set("kleur", state.kleur);
@@ -732,14 +739,14 @@ function start(data) {
 
   function zoekPast(p) {
     var woorden = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    var hooi = (p.brand + " " + p.name + " " + p.material + " " + (p.colorName || "") + (p.matte ? " mat matte" : "")).toLowerCase();
+    var hooi = (p.brand + " " + p.name + " " + p.material + " " + (p.colorName || "") + (p.matte ? " mat matte" : "") + (p.rollen > 1 ? " bundel bundle pack" : "")).toLowerCase();
     return woorden.every(function (w) { return hooi.indexOf(w) > -1; });
   }
 
   function rij(r, rang) {
     var p = r.p, a = r.a, open = state.open[p.id], kg = p.weight / 1000;
-    var meta = '<span class="tag">' + esc(p.material) + (p.matte ? " · MAT" : "") + '</span>' + (p.shore ? '<span class="tag">' + esc(p.shore) + '</span>' : '') +
-      '<span>' + esc(p.colorName) + ' · ' + gewicht(p.weight) + '</span>';
+    var meta = '<span class="tag">' + esc(p.material) + (p.matte ? " · MAT" : "") + '</span>' + (p.rollen > 1 ? '<span class="tag">BUNDEL</span>' : '') + (p.shore ? '<span class="tag">' + esc(p.shore) + '</span>' : '') +
+      '<span>' + esc(p.colorName) + ' · ' + gewichtVan(p) + '</span>';
     var chips = a.offers.slice(0, 3).map(function (o, i) {
       return '<span class="chip' + (i === 0 && o.stock ? " best" : "") + (o.stock ? "" : " out") + '">' + esc(shopNaam(o.shop)) + ' <span class="num">' + eur.format(total(o)) + '</span></span>';
     }).join("") + (a.offers.length > 3 ? '<span class="chip">+' + (a.offers.length - 3) + '</span>' : '');
@@ -786,7 +793,7 @@ function start(data) {
     var amzMat = ((state.matte ? "matte " : "") + (state.mat === "Alles" ? "" : state.mat)).trim();
     var amzUrl = "https://www.amazon.nl/s?k=" + encodeURIComponent(((amzMat ? amzMat + " " : "") + "3d printer filament").trim()) + "&tag=" + AMAZON_TAG;
     $("amzbalk").href = amzUrl; $("amznav").href = amzUrl; $("amzmat").textContent = amzMat ? amzMat + "-filament" : "filament";
-    $("titel").textContent = (state.mat === "Alles" ? (state.matte ? "Matte filamenten" : "Alle filamenten") : (state.matte ? "Mat " : "") + state.mat + "-filament") + (state.kleur ? " · " + state.kleur.toLowerCase() : "");
+    $("titel").textContent = (state.mat === "Alles" ? (state.matte ? "Matte filamenten" : "Alle filamenten") : (state.matte ? "Mat " : "") + state.mat + "-filament") + (state.kleur ? " · " + state.kleur.toLowerCase() : "") + (state.bundel ? " · bundels" : "");
     $("count").textContent = met.length + (met.length === 1 ? " filament" : " filamenten") + " · " + (state.ship ? "inclusief" : "exclusief") + " verzendkosten";
     $("list").innerHTML = met.length ? met.slice(0, state.toon).map(rij).join("") :
       '<div class="empty">Geen filament gevonden. Probeer een andere zoekterm, of kies ‘Alles’, ‘Alle merken’, ‘Alle winkels’ en ‘Alle kleuren’.</div>';
@@ -795,7 +802,7 @@ function start(data) {
     $("soon").hidden = !zonder.length;
     $("soonbtn").innerHTML = '<span>' + zonder.length + (zonder.length === 1 ? " filament wacht" : " filamenten wachten") + ' nog op een prijs</span><span aria-hidden="true">' + ($("soon").classList.contains("open") ? "▴" : "▾") + '</span>';
     $("soonlist").innerHTML = zonder.map(function (r) {
-      return '<div class="soonitem">' + spool(r.p.color, "spool") + '<span><b>' + esc(r.p.brand + " " + r.p.name) + '</b><br>' + esc(r.p.colorName) + ' · ' + gewicht(r.p.weight) + '</span>' + amazonLink(r.p, true) + '</div>';
+      return '<div class="soonitem">' + spool(r.p.color, "spool") + '<span><b>' + esc(r.p.brand + " " + r.p.name) + '</b><br>' + esc(r.p.colorName) + ' · ' + gewichtVan(r.p) + '</span>' + amazonLink(r.p, true) + '</div>';
     }).join("");
     Array.prototype.forEach.call($("list").querySelectorAll(".row > .head"), function (btn) {
       btn.addEventListener("click", function () { var id = btn.parentNode.dataset.id; state.open[id] = !state.open[id]; render(); });

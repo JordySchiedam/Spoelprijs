@@ -52,7 +52,7 @@ def top5(d: dict, mat: str) -> list[dict]:
     S = d["shops"]
     rijen: dict = {}
     for p in d["products"]:
-        if p.get("material") != mat or not p.get("weight") or p["weight"] > MAX_GRAM:
+        if p.get("material") != mat or not p.get("weight") or p["weight"] > MAX_GRAM or p.get("rollen", 1) > 1:
             continue
         for o in p.get("offers", []):
             if not o.get("stock") or not o.get("price") or o["shop"] == "amazon" or o["shop"] not in S:
