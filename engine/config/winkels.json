@@ -1,6 +1,7 @@
 {
   "amazon": {
     "naam": "Amazon.nl",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "handmatig",
     "affiliate": true,
     "affiliate_sjabloon": "{url_raw}?tag={tag}",
@@ -21,6 +22,7 @@
   },
   "3djake": {
     "naam": "3DJake",
+    "levertijd": {"dagen": [2, 3], "bron": "winkel"},
     "type": "html",
     "affiliate": false,
     "verzending": 6.9,
@@ -93,6 +95,7 @@
   },
   "123-3d": {
     "naam": "123-3D",
+    "levertijd": {"dagen": [1, 1], "bron": "winkel"},
     "type": "html",
     "affiliate": false,
     "verzending": 5.95,
@@ -150,6 +153,7 @@
   },
   "3dfilamentshop": {
     "naam": "3D Filamentshop",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -170,6 +174,7 @@
   },
   "tm3d": {
     "naam": "TM3D",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -189,6 +194,7 @@
   },
   "filamentz": {
     "naam": "Filamentz",
+    "levertijd": {"dagen": [1, 2], "bron": "winkel"},
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -207,6 +213,7 @@
   },
   "discountoffice": {
     "naam": "DiscountOffice",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "categorie",
     "affiliate": false,
@@ -225,6 +232,7 @@
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -249,6 +257,7 @@
   },
   "snapmaker-eu": {
     "naam": "Snapmaker EU",
+    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -269,6 +278,7 @@
   },
   "creality-eu": {
     "naam": "Creality EU",
+    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -285,6 +295,7 @@
   },
   "bol": {
     "naam": "bol",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "bol",
     "max_prijs_per_kg": 120,
@@ -320,6 +331,7 @@
   },
   "coolblue": {
     "naam": "Coolblue",
+    "levertijd": {"dagen": [1, 1], "bron": "schatting"},
     "type": "feed",
     "affiliate": true,
     "feed_env": "AWIN_COOLBLUE_FEED_URL",
@@ -354,6 +366,7 @@
   },
   "esun-eu": {
     "naam": "eSUN",
+    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "magento",
@@ -375,6 +388,7 @@
   },
   "elegoo-eu": {
     "naam": "Elegoo EU",
+    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.elegoo.com",
@@ -392,6 +406,7 @@
   },
   "anycubic-eu": {
     "naam": "Anycubic EU",
+    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.anycubic3d.com",
@@ -410,6 +425,7 @@
   },
   "polymaker-eu": {
     "naam": "Polymaker EU",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.polymaker.com/en-eu",
@@ -426,6 +442,7 @@
   },
   "colorfabb": {
     "naam": "colorFabb",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "magento",
@@ -450,6 +467,7 @@
   },
   "fiberlogy": {
     "naam": "Fiberlogy",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "woocommerce",
@@ -468,6 +486,7 @@
   },
   "spectrum": {
     "naam": "Spectrum Filaments",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -486,6 +505,7 @@
   },
   "rosa3d": {
     "naam": "Rosa3D",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -504,6 +524,7 @@
   },
   "extrudr": {
     "naam": "Extrudr",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -520,6 +541,7 @@
   },
   "fillamentum": {
     "naam": "Fillamentum",
+    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.fillamentum.com",
@@ -536,6 +558,7 @@
   },
   "nozzlelab": {
     "naam": "NozzleLab",
+    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
     "type": "catalogus",
     "methode": "woo_store",
     "affiliate": false,

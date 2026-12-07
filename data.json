@@ -12,6 +12,13 @@
     "ship": 2.99,
     "freeFrom": 20,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "3djake": {
@@ -24,6 +31,13 @@
     "ship": 6.9,
     "freeFrom": 54.9,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     2,
+     3
+    ],
+    "bron": "winkel"
    }
   },
   "123-3d": {
@@ -36,6 +50,13 @@
     "ship": 5.95,
     "freeFrom": null,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     1
+    ],
+    "bron": "winkel"
    }
   },
   "makerpoint": {
@@ -60,6 +81,13 @@
     "ship": 6.95,
     "freeFrom": 99,
     "zeker": false
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "tm3d": {
@@ -72,6 +100,13 @@
     "ship": 4.95,
     "freeFrom": 99,
     "zeker": false
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "filamentz": {
@@ -84,6 +119,13 @@
     "ship": 6.95,
     "freeFrom": 150,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "winkel"
    }
   },
   "discountoffice": {
@@ -92,7 +134,14 @@
    "ship": 6.29,
    "freeFrom": null,
    "land": "NL",
-   "be": null
+   "be": null,
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
+   }
   },
   "bambulab-eu": {
    "name": "Bambu Lab EU",
@@ -117,6 +166,13 @@
       "refill": 13.99
      }
     ]
+   },
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
    }
   },
   "snapmaker-eu": {
@@ -148,6 +204,13 @@
       "korting": 43
      }
     ]
+   },
+   "lever": {
+    "dagen": [
+     3,
+     7
+    ],
+    "bron": "schatting"
    }
   },
   "creality-eu": {
@@ -155,7 +218,14 @@
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": 99,
-   "land": "EU"
+   "land": "EU",
+   "lever": {
+    "dagen": [
+     3,
+     7
+    ],
+    "bron": "schatting"
+   }
   },
   "bol": {
    "name": "bol",
@@ -167,6 +237,13 @@
     "ship": 2.99,
     "freeFrom": 25,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "coolblue": {
@@ -179,6 +256,13 @@
     "ship": 0,
     "freeFrom": 0,
     "zeker": false
+   },
+   "lever": {
+    "dagen": [
+     1,
+     1
+    ],
+    "bron": "schatting"
    }
   },
   "esun-eu": {
@@ -186,28 +270,56 @@
    "affiliate": false,
    "ship": 5.99,
    "freeFrom": 99,
-   "land": "EU"
+   "land": "EU",
+   "lever": {
+    "dagen": [
+     3,
+     7
+    ],
+    "bron": "schatting"
+   }
   },
   "elegoo-eu": {
    "name": "Elegoo EU",
    "affiliate": false,
    "ship": 5.99,
    "freeFrom": 49,
-   "land": "EU"
+   "land": "EU",
+   "lever": {
+    "dagen": [
+     3,
+     7
+    ],
+    "bron": "schatting"
+   }
   },
   "anycubic-eu": {
    "name": "Anycubic EU",
    "affiliate": false,
    "ship": 5.99,
    "freeFrom": 49,
-   "land": "EU"
+   "land": "EU",
+   "lever": {
+    "dagen": [
+     3,
+     7
+    ],
+    "bron": "schatting"
+   }
   },
   "polymaker-eu": {
    "name": "Polymaker EU",
    "affiliate": false,
    "ship": 5.99,
    "freeFrom": 49,
-   "land": "NL"
+   "land": "NL",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "colorfabb": {
    "name": "colorFabb",
@@ -219,6 +331,13 @@
     "ship": 0,
     "freeFrom": 0,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "fiberlogy": {
@@ -226,35 +345,70 @@
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": null,
-   "land": "PL"
+   "land": "PL",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "spectrum": {
    "name": "Spectrum Filaments",
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": null,
-   "land": "PL"
+   "land": "PL",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "rosa3d": {
    "name": "Rosa3D",
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": null,
-   "land": "PL"
+   "land": "PL",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "extrudr": {
    "name": "Extrudr",
    "affiliate": false,
    "ship": 9.9,
    "freeFrom": null,
-   "land": "AT"
+   "land": "AT",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "fillamentum": {
    "name": "Fillamentum",
    "affiliate": false,
    "ship": 9.9,
    "freeFrom": null,
-   "land": "CZ"
+   "land": "CZ",
+   "lever": {
+    "dagen": [
+     3,
+     5
+    ],
+    "bron": "schatting"
+   }
   },
   "nozzlelab": {
    "name": "NozzleLab",
@@ -266,6 +420,13 @@
     "ship": 7.5,
     "freeFrom": 75,
     "zeker": true
+   },
+   "lever": {
+    "dagen": [
+     1,
+     2
+    ],
+    "bron": "schatting"
    }
   },
   "joybuy": {
