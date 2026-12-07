@@ -193,6 +193,7 @@ main { padding-bottom: 24px; }
 .kg { text-align: right; }
 .kg .num { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .kg span { font-size: 12px; color: var(--muted); }
+.kg span:not(.num) { display: block; }
 .chev { color: var(--muted); transition: transform .2s; }
 .row.open .chev { transform: rotate(180deg); }
 .detail { display: none; padding: 0 8px 18px 66px; }
@@ -213,6 +214,13 @@ tr.cheapest td:first-child { box-shadow: inset 3px 0 0 var(--good); }
 .legenda { margin: 8px 2px 0; font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 .lever { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.printkeuze { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 14px; font-size: 13px; color: var(--muted); }
+.printkeuze button { all: unset; cursor: pointer; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink); }
+.printkeuze button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.fav { display: inline-block; margin-left: 6px; font-size: 16px; line-height: 1; color: #c9cdd1; cursor: pointer; vertical-align: -1px; }
+.fav.aan { color: #e0245e; }
+.fav:hover { color: #e0245e; }
+#favaantal { font-size: 12px; }
 .tag.bulk { border-color: #ec5f1a; color: #b8430b; }
 a.bulklink { color: #b8430b; text-decoration: underline; }
 @media (max-width: 760px) {
@@ -332,6 +340,7 @@ footer .populair a { color: var(--muted); }
       <label class="switch" for="voorraad"><input type="checkbox" id="voorraad"> Alleen op voorraad</label>
       <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
       <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
+      <label class="switch" for="favfilter" title="Klik op het hartje bij een filament om het te bewaren; dit blijft in deze browser bewaard"><input type="checkbox" id="favfilter"> Alleen favorieten <span id="favaantal"></span></label>
       <label class="switch" for="bulk" title="Rekent met de bulkkorting van winkels (zoals Bambu Lab en Snapmaker) en met de verzendkosten verdeeld over een bestelling van 4 rollen"><input type="checkbox" id="bulk"> Ik koop in bulk (4+ rollen)</label>
       <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
       <label class="switch" for="belgie" title="Rekent met de verzendkosten naar België en verbergt winkels die niet naar België leveren"><input type="checkbox" id="belgie"> Ik woon in België</label>
@@ -343,6 +352,9 @@ footer .populair a { color: var(--muted); }
   <div class="listhead">
     <h2 id="titel">Alle filamenten</h2>
     <p id="count" aria-live="polite"></p>
+  </div>
+  <div class="printkeuze" role="group" aria-label="Prijs tonen per"><span>Prijs per:</span>
+    <button type="button" data-print="">kilo</button><button type="button" data-print="15" title="Een Benchy-bootje van ongeveer 15 gram">Benchy 15 g</button><button type="button" data-print="50" title="Een beeldje van ongeveer 50 gram">Beeldje 50 g</button><button type="button" data-print="300" title="Een groot model van ongeveer 300 gram">Groot model 300 g</button>
   </div>
   <div class="amzbalk"><span>Liever bij Amazon bestellen? Daar staan ook vaak filamentaanbiedingen.</span><span><a id="amzbalk" href="https://www.amazon.nl/s?k=3d+printer+filament&amp;tag=spoelprijs-21" target="_blank" rel="sponsored nofollow noopener">Bekijk <span id="amzmat">filament</span> op Amazon.nl →</a> <small>advertentielink</small></span></div>
   <div class="list" id="list"></div>
@@ -471,7 +483,7 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", spoel: "", voorraad: false, matte: false, bundel: false, bulk: false, sort: "kg", mat: "Alles", ship: true, prime: false, be: false, open: {}, toon: PAGINA };
+  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", spoel: "", voorraad: false, matte: false, bundel: false, bulk: false, alleenFav: false, print: "", sort: "kg", mat: "Alles", ship: true, prime: false, be: false, open: {}, toon: PAGINA };
   try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; state.be = s.be === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -574,7 +586,7 @@ function start(data) {
   function gewichtPast(p) { if (!state.gewicht) return state.bundel || (p.weight <= 1250 && !(p.rollen > 1)); return state.gewicht === "alle" || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
   function filtersPassen(p) {
     return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) && spoelPast(p) &&
-      (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && (!state.bundel || p.rollen > 1) && zoekPast(p);
+      (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && (!state.bundel || p.rollen > 1) && (!state.alleenFav || FAV[p.id]) && zoekPast(p);
   }
   function past(p, mat) { return mat === "Alles" || p.material === mat || (mat === "Mat" && p.matte); }
   // Kleurstaal: een gedraaid, 3D-geprint vaasje in de kleur van het filament
@@ -793,10 +805,17 @@ function start(data) {
   $("belgie").checked = state.be;
   $("belgie").addEventListener("change", function (e) { state.be = e.target.checked; bewaar(); schrijfUrl(); herbereken(); hero(); render(); });
   $("prime").checked = state.prime;
+  $("favfilter").addEventListener("change", function (e) { state.alleenFav = e.target.checked; state.toon = PAGINA; render(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".printkeuze button"), function (b) {
+    b.addEventListener("click", function () { state.print = b.dataset.print ? +b.dataset.print : ""; try { localStorage.setItem("spoelprijs-print", String(state.print)); } catch (e) {} render(); });
+  });
+  try { var pr = localStorage.getItem("spoelprijs-print"); if (pr) state.print = +pr || ""; } catch (e) {}
   $("bulk").addEventListener("change", function (e) { state.bulk = e.target.checked; herbereken(); hero(); render(); });
   $("prime").addEventListener("change", function (e) { state.prime = e.target.checked; bewaar(); herbereken(); hero(); render(); });
   $("morebtn").addEventListener("click", function () { state.toon += PAGINA; render(); });
   $("soonbtn").addEventListener("click", function () { var s = $("soon"); s.classList.toggle("open"); $("soonbtn").setAttribute("aria-expanded", s.classList.contains("open")); });
+  var FAV = {}; try { FAV = JSON.parse(localStorage.getItem("spoelprijs-favorieten") || "{}") || {}; } catch (e) {}
+  function bewaarFav() { try { localStorage.setItem("spoelprijs-favorieten", JSON.stringify(FAV)); } catch (e) {} }
   function bewaar() { try { localStorage.setItem("spoelprijs-filters", JSON.stringify({ sort: state.sort, ship: state.ship, prime: state.prime, be: state.be })); } catch (e) {} }
 
   function zoekPast(p) {
@@ -828,9 +847,10 @@ function start(data) {
       '<div class="hist" data-hist="' + esc(p.id) + '"></div>';
     return '<article class="row' + (open ? " open" : "") + '" data-id="' + esc(p.id) + '">' +
       '<button type="button" class="head" aria-expanded="' + (open ? "true" : "false") + '">' + spool(p.color) +
-      '<div><div class="pname">' + esc(p.brand) + ' ' + esc(p.name) + (rang === 0 && state.sort === "kg" ? '<span class="rank">#1</span>' : '') + '</div><div class="pmeta">' + meta + '</div></div>' +
+      '<div><div class="pname">' + esc(p.brand) + ' ' + esc(p.name) + '<span class="fav' + (FAV[p.id] ? ' aan' : '') + '" role="button" tabindex="0" data-fav="' + esc(p.id) + '" title="' + (FAV[p.id] ? 'Verwijder uit favorieten' : 'Bewaar als favoriet') + '" aria-label="Favoriet">' + (FAV[p.id] ? '♥' : '♡') + '</span>' + (rang === 0 && state.sort === "kg" ? '<span class="rank">#1</span>' : '') + '</div><div class="pmeta">' + meta + '</div></div>' +
       '<div class="shops">' + chips + '</div>' +
-      '<div class="kg"><span class="num">' + eur.format(a.perKg) + '</span><span>per kg</span></div>' +
+      (state.print ? '<div class="kg"><span class="num">' + eur.format(a.perKg * state.print / 1000) + '</span><span>' + ({ 15: "per Benchy", 50: "per beeldje", 300: "per groot model" }[state.print] || "per print") + '</span><span>' + eur.format(a.perKg) + '/kg</span></div>'
+                   : '<div class="kg"><span class="num">' + eur.format(a.perKg) + '</span><span>per kg</span></div>') +
       '<svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' +
       '</button><div class="detail">' + tabel + '</div></article>';
   }
@@ -857,6 +877,8 @@ function start(data) {
     var amzUrl = "https://www.amazon.nl/s?k=" + encodeURIComponent(((amzMat ? amzMat + " " : "") + "3d printer filament").trim()) + "&tag=" + AMAZON_TAG;
     $("amzbalk").href = amzUrl; $("amznav").href = amzUrl; $("amzmat").textContent = amzMat ? amzMat + "-filament" : "filament";
     $("titel").textContent = (state.mat === "Alles" ? (state.matte ? "Matte filamenten" : "Alle filamenten") : (state.matte ? "Mat " : "") + state.mat + "-filament") + (state.kleur ? " · " + state.kleur.toLowerCase() : "") + (state.bundel ? " · bundels" : "");
+    var nFav = Object.keys(FAV).length; $("favaantal").textContent = nFav ? "(" + nFav + ")" : "";
+    Array.prototype.forEach.call(document.querySelectorAll(".printkeuze button"), function (b) { b.setAttribute("aria-pressed", String((b.dataset.print ? +b.dataset.print : "") === state.print)); });
     $("count").textContent = met.length + (met.length === 1 ? " filament" : " filamenten") + " · " + (state.ship ? "inclusief" : "exclusief") + " verzendkosten" + (state.be ? " naar België" : "");
     $("list").innerHTML = met.length ? met.slice(0, state.toon).map(rij).join("") :
       '<div class="empty">Geen filament gevonden. Probeer een andere zoekterm, of kies ‘Alles’, ‘Alle merken’, ‘Alle winkels’ en ‘Alle kleuren’.</div>';
@@ -868,7 +890,11 @@ function start(data) {
       return '<div class="soonitem">' + spool(r.p.color, "spool") + '<span><b>' + esc(r.p.brand + " " + r.p.name) + '</b><br>' + esc(r.p.colorName) + ' · ' + gewichtVan(r.p) + '</span>' + amazonLink(r.p, true) + '</div>';
     }).join("");
     Array.prototype.forEach.call($("list").querySelectorAll(".row > .head"), function (btn) {
-      btn.addEventListener("click", function () { var id = btn.parentNode.dataset.id; state.open[id] = !state.open[id]; render(); });
+      btn.addEventListener("click", function (e) {
+        var f = e.target.closest && e.target.closest(".fav");
+        if (f) { e.preventDefault(); var fid = f.dataset.fav; if (FAV[fid]) delete FAV[fid]; else FAV[fid] = 1; bewaarFav(); render(); return; }
+        var id = btn.parentNode.dataset.id; state.open[id] = !state.open[id]; render();
+      });
     });
     vulGeschiedenis();
     schrijfUrl();
