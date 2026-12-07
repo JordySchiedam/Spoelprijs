@@ -232,6 +232,13 @@
     "sitemap_filter": "product",
     "url_filter": "/products/[^/?]*(pla|petg|tpu|abs|asa|pet-|pa6|paht|pc|filament|support)",
     "url_uitsluiten": "/(en|de|fr|it|es|pl|nl)-?[a-z]*/products/|sample|bundle|kit",
+    "bulk": {
+      "label": "4+ rollen vanaf € 15,99",
+      "pagina": "https://eu.store.bambulab.com/pages/bambu-filament",
+      "gecontroleerd": "2026-12-07",
+      "producten": "^((pla basic|pla matte|petg hf|petg translucent|abs)( refill)?|pla silk\\+)( [\u2013-] |$)",
+      "staffel": [{"vanaf": 4, "spoel": 18.99, "refill": 15.99}, {"vanaf": 6, "spoel": 16.99, "refill": 13.99}]
+    },
     "merk": "Bambu Lab",
     "categorie_extra": "filament",
     "auto_catalogus": true,
@@ -246,6 +253,13 @@
     "methode": "shopify",
     "affiliate": false,
     "url": "https://eu.snapmaker.com",
+    "bulk": {
+      "label": "2+ rollen 20%, 4+ 30%, 6+ 35%, 10+ 43% korting",
+      "pagina": "https://eu.snapmaker.com/collections/filament-bulk-sale",
+      "producten": "^(snapspeed pla|matte pla|silk pla|silk dual-color pla|petg hf|petg translucent|petg-cf|pla-cf|pla translucent|pla glow|pla rainbow|wood pla|abs|asa|tpu 90a|tpu 95a hf|peba[^\u2013-]*|support for pla)( [\u2013-] |$)",
+      "gecontroleerd": "2026-12-07",
+      "staffel": [{"vanaf": 2, "korting": 20}, {"vanaf": 4, "korting": 30}, {"vanaf": 6, "korting": 35}, {"vanaf": 10, "korting": 43}]
+    },
     "merk": "Snapmaker",
     "auto_catalogus": true,
     "verzending": 9.99,

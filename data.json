@@ -99,14 +99,56 @@
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": 55,
-   "land": "EU"
+   "land": "EU",
+   "bulk": {
+    "label": "4+ rollen vanaf € 15,99",
+    "pagina": "https://eu.store.bambulab.com/pages/bambu-filament",
+    "gecontroleerd": "2026-12-07",
+    "producten": "^((pla basic|pla matte|petg hf|petg translucent|abs)( refill)?|pla silk\\+)( [–-] |$)",
+    "staffel": [
+     {
+      "vanaf": 4,
+      "spoel": 18.99,
+      "refill": 15.99
+     },
+     {
+      "vanaf": 6,
+      "spoel": 16.99,
+      "refill": 13.99
+     }
+    ]
+   }
   },
   "snapmaker-eu": {
    "name": "Snapmaker EU",
    "affiliate": false,
    "ship": 9.99,
    "freeFrom": 89,
-   "land": "EU"
+   "land": "EU",
+   "bulk": {
+    "label": "2+ rollen 20%, 4+ 30%, 6+ 35%, 10+ 43% korting",
+    "pagina": "https://eu.snapmaker.com/collections/filament-bulk-sale",
+    "producten": "^(snapspeed pla|matte pla|silk pla|silk dual-color pla|petg hf|petg translucent|petg-cf|pla-cf|pla translucent|pla glow|pla rainbow|wood pla|abs|asa|tpu 90a|tpu 95a hf|peba[^–-]*|support for pla)( [–-] |$)",
+    "gecontroleerd": "2026-12-07",
+    "staffel": [
+     {
+      "vanaf": 2,
+      "korting": 20
+     },
+     {
+      "vanaf": 4,
+      "korting": 30
+     },
+     {
+      "vanaf": 6,
+      "korting": 35
+     },
+     {
+      "vanaf": 10,
+      "korting": 43
+     }
+    ]
+   }
   },
   "creality-eu": {
    "name": "Creality EU",

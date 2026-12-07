@@ -1248,6 +1248,8 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
         "shops": {
             k: {"name": w["naam"], "affiliate": bool(w.get("affiliate")), "ship": w.get("verzending", 0), "freeFrom": w.get("gratis_vanaf"),
                 **({"land": w["land"]} if w.get("land") else {}),
+                # bulkkorting (handmatig bijgehouden, met controledatum; de site verbergt hem na 14 dagen)
+                **({"bulk": w["bulk"]} if isinstance(w.get("bulk"), dict) else {}),
                 # België: eigen tarief, False = levert niet, geen sleutel = zelfde als NL (niet nagekeken)
                 **({"be": None} if w.get("be") is False else
                    {"be": {"ship": w["be"].get("verzending", 0), "freeFrom": w["be"].get("gratis_vanaf"),
