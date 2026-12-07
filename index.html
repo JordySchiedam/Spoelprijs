@@ -200,7 +200,25 @@ main { padding-bottom: 24px; }
 .row.open .detail { display: block; }
 .table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 11px 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th, td { padding: 10px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+/* toelichtingen onder prijzen mogen afbreken, zodat de tabel niet breder wordt dan het scherm */
+td .old, td .lever, td .bulklink { white-space: normal; max-width: 160px; }
+td.r .old { margin-left: auto; }
+.ml { display: none; }
+/* telefoon en tablet: elke winkel als kaartje in plaats van een brede tabel */
+@media (max-width: 900px) {
+  .table thead { display: none; }
+  .table table, .table tbody { display: block; }
+  .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "w t" "v k" "p s" "g g"; gap: 4px 12px; padding: 12px; border-bottom: 1px solid var(--line); }
+  .table tr:last-child { border-bottom: 0; }
+  .table td { display: block; padding: 0; border: 0; white-space: normal; }
+  .table td .old, .table td .lever, .table td .bulklink { max-width: none; }
+  .c-w { grid-area: w; } .c-v { grid-area: v; } .c-t { grid-area: t; font-size: 16px; } .c-k { grid-area: k; color: var(--muted); font-size: 13px; }
+  .c-p { grid-area: p; text-align: left !important; font-size: 13px; color: var(--muted); } .c-s { grid-area: s; font-size: 13px; color: var(--muted); }
+  .c-g { grid-area: g; margin-top: 6px; } .c-g .go { width: 100%; justify-content: center; box-sizing: border-box; }
+  .ml { display: inline; }
+  .c-p .old, .c-s .old { display: inline; margin-left: 4px; }
+}
 th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
 tr:last-child td { border-bottom: 0; }
 td.r, th.r { text-align: right; }
@@ -834,12 +852,12 @@ function start(data) {
     var tabel = '<div class="table"><table><thead><tr><th>Winkel</th><th>Voorraad &amp; levertijd</th><th class="r">Prijs</th><th class="r">Verzending</th><th class="r">Totaal</th><th class="r">Per kg</th><th></th></tr></thead><tbody>' +
       a.offers.map(function (o, i) {
         var s = shops[o.shop] || {}, v = verzend(o), best = i === 0 && o.stock;
-        return '<tr class="' + (best ? "cheapest" : "") + '"><td><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="nofollow noopener">Bulkkorting: ' + esc(bulkVan(o.shop).label) + '</a>' : '') + '</td>' +
-          '<td><span class="stock ' + (o.stock ? "in" : "out") + '">' + (o.stock ? "Op voorraad" : "Niet op voorraad") + '</span>' + leverIcoon(o) +
+        return '<tr class="' + (best ? "cheapest" : "") + '"><td class="c-w"><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="nofollow noopener">Bulkkorting: ' + esc(bulkVan(o.shop).label) + '</a>' : '') + '</td>' +
+          '<td class="c-v"><span class="stock ' + (o.stock ? "in" : "out") + '">' + (o.stock ? "Op voorraad" : "Niet op voorraad") + '</span>' + leverIcoon(o) +
           (o.stale ? '<span class="old">prijs van ' + new Date(o.checked).toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) + '</span>' : '') + '</td>' +
-          '<td class="r num">' + eur.format(prijs(o)) + (prijs(o) < o.price ? '<span class="old">per rol bij ' + BULK_ROLLEN + '+, normaal ' + eur.format(o.price) + '</span>' : '') + '</td><td class="r num">' + (v ? eur.format(v) + (state.bulk ? '<span class="old">per rol bij ' + BULK_ROLLEN + ' rollen</span>' : '') : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +
-          '<td class="r num"><strong>' + eur.format(prijs(o) + v) + '</strong></td><td class="r num">' + eur.format(total(o) / kg) + '</td>' +
-          '<td><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
+          '<td class="r num c-p"><span class="ml">Prijs </span>' + eur.format(prijs(o)) + (prijs(o) < o.price ? '<span class="old">bij ' + BULK_ROLLEN + '+ rollen (los ' + eur.format(o.price) + ')</span>' : '') + '</td><td class="r num c-s"><span class="ml">Verzending </span>' + (v ? eur.format(v) + (state.bulk ? '<span class="old">per rol</span>' : '') : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +
+          '<td class="r num c-t"><strong>' + eur.format(prijs(o) + v) + '</strong></td><td class="r num c-k">' + eur.format(total(o) / kg) + '<span class="ml"> /kg</span></td>' +
+          '<td class="c-g"><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
           (s.affiliate ? '<span class="ad">advertentielink</span>' : '') + '</td></tr>';
       }).join("") + '</tbody></table></div>' +
       '<p class="legenda">Levertijd in werkdagen: ' + [["#1f7a3a", "1–2"], ["#4caf50", "3"], ["#e8c21c", "4–5"], ["#ef7d22", "6–12"], ["#d23b2f", "12+"]].map(function (k) { return '<span><i style="background:' + k[0] + '"></i>' + k[1] + '</span>'; }).join("") + ' <span>* = schatting</span></p>' +
