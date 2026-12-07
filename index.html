@@ -313,7 +313,7 @@ footer .populair a { color: var(--muted); }
       <label for="kleur" class="sr">Kleur</label>
       <select id="kleur"><option value="">Alle kleuren</option></select>
       <label for="gewicht" class="sr">Gewicht</label>
-      <select id="gewicht"><option value="">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
+      <select id="gewicht" title="Standaard tonen we losse rollen tot 1 kg; kies Alle gewichten voor grote spoelen en bundels"><option value="">Tot 1 kg (standaard)</option><option value="alle">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
       <label for="sort" class="sr">Sorteren</label>
       <select id="sort">
         <option value="kg">Laagste prijs per kg</option>
@@ -525,7 +525,8 @@ function start(data) {
     p._kleur = g ? g[0] : "Overig";
     return p._kleur;
   }
-  function gewichtPast(p) { return !state.gewicht || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
+  // standaard (""): losse rollen tot ca. 1 kg (1,1 en 1,25 kg tellen mee); grote spoelen en bundels via "Alle gewichten" of "Alleen bundels"
+  function gewichtPast(p) { if (!state.gewicht) return state.bundel || (p.weight <= 1250 && !(p.rollen > 1)); return state.gewicht === "alle" || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
   function filtersPassen(p) {
     return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) &&
       (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && (!state.bundel || p.rollen > 1) && zoekPast(p);
@@ -555,7 +556,7 @@ function start(data) {
     var met = alle.filter(function (r) { return !r.a.none && r.a.best.stock; });
     var winkels = {}; met.forEach(function (r) { r.a.offers.forEach(function (o) { winkels[o.shop] = 1; }); });
     $("facts").innerHTML = '<span><b>' + met.length + '</b> filamenten met prijs</span><span><b>' + Object.keys(winkels).length + '</b> ' + (Object.keys(winkels).length === 1 ? 'winkel' : 'winkels') + '</span><span>Prijzen <b>incl. verzending</b></span>';
-    var los = met.filter(function (r) { return !(r.p.rollen > 1); });  // goedkoopste kilo: losse rollen, geen bundels
+    var los = met.filter(function (r) { return !(r.p.rollen > 1) && r.p.weight <= 1250; });  // goedkoopste kilo: losse rollen tot ca. 1 kg, geen bundels of grote spoelen
     var top = los.slice().sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
     if (!top) { $("deal").hidden = true; return; }
     var perMat = ["PLA", "PETG", "TPU"].map(function (m) {
