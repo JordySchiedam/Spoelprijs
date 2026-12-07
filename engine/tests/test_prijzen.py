@@ -572,3 +572,7 @@ class TestBolTitels(unittest.TestCase):
     def test_kingroon_midden_in_titel(self):
         p = pz.herken_filament("TPU Filament 1.75mm 1kg Kingroon – Flexibel – AMS Compatibel", "filament")
         self.assertEqual(p["brand"], "Kingroon")
+
+    def test_refill_tussen_haakjes_blijft_zichtbaar(self):
+        p = pz.herken_filament("Polymaker PolyTerra PLA (Refill 1kg / 1.75mm) Charcoal Black", "filament")
+        self.assertIn("Refill", p["name"])

@@ -377,7 +377,8 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     naam = re.sub(r"\s*\([^)]*$", "", naam)  # afgebroken "(..." aan het eind
     naam = re.sub(r"(\s*\|\s*)+", " ", naam)  # Fillamentum: "PETG HFFR | 750 g | 1.75"
     naam = re.sub(r"\b\d*\s*-?\s*deals?\b|\b1[.,]75\b", " ", naam, flags=re.I)  # Anycubic "10- Deals", losse "1.75"
-    naam = re.sub(r"\(\s*(refill|spool|spoel)?\s*\)", " ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> leeg
+    naam = re.sub(r"\(\s*refill\s*\)", " Refill ", naam, flags=re.I)  # "(Refill 1kg / 1.75mm)" -> "Refill" (filter op de site)
+    naam = re.sub(r"\(\s*(spool|spoel)?\s*\)", " ", naam, flags=re.I)
     naam = re.sub(r"[™®]", " ", naam)
     naam = re.sub(r"^\s*\d{1,2}\s*[x×]\s|\*\s*\d{1,2}\b|\b\d{1,2}\s*[x×]\s*(?=\s|$)|\b\d{1,2}\s*-?\s*(pack|pak|pcs|stuks|rollen|rolls|spools)\b", " ", naam, flags=re.I)
     naam = re.sub(r"\(\s*\)", " ", naam)

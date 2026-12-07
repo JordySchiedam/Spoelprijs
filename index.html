@@ -314,6 +314,8 @@ footer .populair a { color: var(--muted); }
       <select id="kleur"><option value="">Alle kleuren</option></select>
       <label for="gewicht" class="sr">Gewicht</label>
       <select id="gewicht" title="Standaard tonen we losse rollen tot 1 kg; kies Alle gewichten voor grote spoelen en bundels"><option value="">Tot 1 kg (standaard)</option><option value="alle">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
+      <label for="spoel" class="sr">Spoel of refill</label>
+      <select id="spoel" title="Refills (navullingen) worden zonder spoel geleverd"><option value="">Met spoel (standaard)</option><option value="refill">Alleen refills</option><option value="alle">Met spoel én refills</option></select>
       <label for="sort" class="sr">Sorteren</label>
       <select id="sort">
         <option value="kg">Laagste prijs per kg</option>
@@ -463,7 +465,7 @@ function start(data) {
   var PAGINA = 30;
   var shops = data.shops;
   var eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", voorraad: false, matte: false, bundel: false, sort: "kg", mat: "Alles", ship: true, prime: false, be: false, open: {}, toon: PAGINA };
+  var state = { q: "", brands: [], winkels: [], kleur: "", gewicht: "", spoel: "", voorraad: false, matte: false, bundel: false, sort: "kg", mat: "Alles", ship: true, prime: false, be: false, open: {}, toon: PAGINA };
   try { var s = JSON.parse(localStorage.getItem("spoelprijs-filters") || "null"); if (s) { state.sort = s.sort || state.sort; state.ship = s.ship !== false; state.prime = s.prime === true; state.be = s.be === true; } } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -526,9 +528,12 @@ function start(data) {
     return p._kleur;
   }
   // standaard (""): losse rollen tot ca. 1 kg (1,1 en 1,25 kg tellen mee); grote spoelen en bundels via "Alle gewichten" of "Alleen bundels"
+  // refill = navulling zonder spoel ("Refill", "zonder spoel"); "Refill + spoel" (Elegoo) telt als met spoel
+  function isRefill(p) { var n = p.name || ""; return /refill|navulling|zonder spoel|spoolless|without spool/i.test(n) && !/\+ spoel|met spoel|incl\.? spoel|with spool/i.test(n); }
+  function spoelPast(p) { return state.spoel === "alle" || (state.spoel === "refill" ? isRefill(p) : !isRefill(p)); }
   function gewichtPast(p) { if (!state.gewicht) return state.bundel || (p.weight <= 1250 && !(p.rollen > 1)); return state.gewicht === "alle" || (state.gewicht === "klein" ? p.weight < 1000 : state.gewicht === "1kg" ? p.weight === 1000 : p.weight > 1000); }
   function filtersPassen(p) {
-    return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) &&
+    return (!state.brands.length || state.brands.indexOf(p.brand) >= 0) && (!state.kleur || kleurGroep(p) === state.kleur) && gewichtPast(p) && spoelPast(p) &&
       (!state.voorraad || zichtbareOffers(p).some(function (o) { return o.stock; })) && (!state.matte || p.matte) && (!state.bundel || p.rollen > 1) && zoekPast(p);
   }
   function past(p, mat) { return mat === "Alles" || p.material === mat || (mat === "Mat" && p.matte); }
@@ -556,7 +561,7 @@ function start(data) {
     var met = alle.filter(function (r) { return !r.a.none && r.a.best.stock; });
     var winkels = {}; met.forEach(function (r) { r.a.offers.forEach(function (o) { winkels[o.shop] = 1; }); });
     $("facts").innerHTML = '<span><b>' + met.length + '</b> filamenten met prijs</span><span><b>' + Object.keys(winkels).length + '</b> ' + (Object.keys(winkels).length === 1 ? 'winkel' : 'winkels') + '</span><span>Prijzen <b>incl. verzending</b></span>';
-    var los = met.filter(function (r) { return !(r.p.rollen > 1) && r.p.weight <= 1250; });  // goedkoopste kilo: losse rollen tot ca. 1 kg, geen bundels of grote spoelen
+    var los = met.filter(function (r) { return !(r.p.rollen > 1) && r.p.weight <= 1250 && !isRefill(r.p); });  // goedkoopste kilo: losse rollen tot ca. 1 kg, geen bundels of grote spoelen
     var top = los.slice().sort(function (x, y) { return x.a.perKg - y.a.perKg; })[0];
     if (!top) { $("deal").hidden = true; return; }
     var perMat = ["PLA", "PETG", "TPU"].map(function (m) {
@@ -687,6 +692,7 @@ function start(data) {
   });
   $("kleur").addEventListener("change", function (e) { state.kleur = e.target.value; state.toon = PAGINA; render(); });
   $("gewicht").addEventListener("change", function (e) { state.gewicht = e.target.value; state.toon = PAGINA; render(); });
+  $("spoel").addEventListener("change", function (e) { state.spoel = e.target.value; state.toon = PAGINA; render(); });
   $("matfilter").addEventListener("change", function (e) { state.matte = e.target.checked; state.toon = PAGINA; render(); });
   $("bundelfilter").addEventListener("change", function (e) { state.bundel = e.target.checked; state.toon = PAGINA; render(); });
   $("voorraad").addEventListener("change", function (e) { state.voorraad = e.target.checked; state.toon = PAGINA; render(); });
@@ -715,6 +721,7 @@ function start(data) {
     }
     state.kleur = kies("kleur", u.get("kleur"));
     state.gewicht = kies("gewicht", u.get("gewicht"));
+    state.spoel = kies("spoel", u.get("spoel"));
     if (u.get("q")) { state.q = u.get("q"); $("q").value = state.q; }
     if (u.get("voorraad") === "1") { state.voorraad = true; $("voorraad").checked = true; }
   } catch (e) {}
@@ -729,6 +736,7 @@ function start(data) {
       if (state.winkels.length) u.set("winkel", alleNL(state.winkels) ? "nl" : state.winkels.join(","));
       if (state.kleur) u.set("kleur", state.kleur);
       if (state.gewicht) u.set("gewicht", state.gewicht);
+      if (state.spoel) u.set("spoel", state.spoel);
       if (state.q) u.set("q", state.q);
       if (state.voorraad) u.set("voorraad", "1");
       var qs = u.toString();
