@@ -387,6 +387,24 @@
     "max_prijs_per_kg": 60,
     "land": "EU"
   },
+  "flashforge-eu": {
+    "naam": "Flashforge EU",
+    "levertijd": {"dagen": [5, 7], "bron": "winkel"},
+    "type": "catalogus",
+    "methode": "shopify",
+    "url": "https://eu.flashforge.com",
+    "affiliate": false,
+    "merk": "Flashforge",
+    "categorie_extra": "filament",
+    "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|sample|printer|adventurer|creator|guide|dry|tube|plate|nozzle|box",
+    "standaard_gewicht": 1000,
+    "auto_catalogus": true,
+    "max_paginas": 5,
+    "verzending": 0,
+    "gratis_vanaf": 0,
+    "_opmerking": "Flashforge EU (Shopify, EUR, NL is DDP). Verzendbeleid: gratis voor artikelen uit lokaal magazijn; filament lijkt EU-voorraad, nog bevestigen. Rollen wegen 1,1 kg incl. verpakking: standaard 1 kg.",
+    "land": "EU"
+  },
   "elegoo-eu": {
     "naam": "Elegoo EU",
     "levertijd": {"dagen": [3, 7], "bron": "winkel"},
