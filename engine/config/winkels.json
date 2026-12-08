@@ -394,6 +394,7 @@
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.flashforge.com",
+    "dubbele_opties_weg": true,
     "affiliate": false,
     "merk": "Flashforge",
     "categorie_extra": "filament",

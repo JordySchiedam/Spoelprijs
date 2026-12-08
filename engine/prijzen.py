@@ -681,7 +681,7 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                 prijs = parse_prijs(v.get("price"))
                 if not prijs:
                     continue
-                titel = f"{basis_titel} {' '.join(overig)}".strip()
+                titel = f"{basis_titel} {' '.join(_zonder_dubbel(basis_titel, overig) if w.get('dubbele_opties_weg') else overig)}".strip()
                 if w.get("standaard_gewicht") and not _gewicht_gram(titel):
                     titel += f" {w['standaard_gewicht']}g"  # winkel noemt geen gewicht: standaard (meestal 1 kg)
                 _aanbod(index, {
@@ -697,6 +697,27 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                     "categorie": categorie, "max_kg": w.get("max_prijs_per_kg"),
                 })
     return index
+
+
+def _zonder_dubbel(basis_titel: str, opties: list) -> list:
+    """Laat optiewaarden weg (of kort ze in) die al in de producttitel staan,
+    bv. titel 'PLA Silk+ Filament' met optie 'PLA Silk' -> niets extra."""
+    def n(t):
+        return re.sub(r"[^a-z0-9 ]", "", t.lower().replace("+", " ")).split()
+    titel_w = n(basis_titel)
+    uit = []
+    for x in opties:
+        woorden = n(x)
+        if not woorden:
+            continue
+        i = 0
+        while i < len(woorden) and woorden[i] in titel_w:
+            i += 1
+        if i == len(woorden):
+            continue
+        rest = x.split()[i:] if i else x.split()
+        uit.append(" ".join(rest))
+    return uit
 
 
 def _eigenschap(prod: dict, *namen: str) -> str:
