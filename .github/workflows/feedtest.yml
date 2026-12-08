@@ -1,0 +1,28 @@
+name: Joybuy feed testen
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Joybuy-feed bekijken
+        env:
+          FEED_URL: ${{ secrets.AWIN_JOYBUY_FEED_URL }}
+        run: |
+          curl -sSL "$FEED_URL" -o feed.csv.gz
+          gunzip -f feed.csv.gz
+          python3 - <<'PY'
+          import csv, re, sys
+          csv.field_size_limit(10**9)
+          rows = list(csv.DictReader(open("feed.csv", encoding="utf-8-sig", newline="")))
+          print("Aantal rijen:", len(rows))
+          print("Kolommen:", list(rows[0].keys()))
+          pat = re.compile(r"filament|\bpla\b|petg|\babs\b|\btpu\b", re.I)
+          hits = [r for r in rows if pat.search(" ".join(str(v) for k, v in r.items() if k in ("title","product_name","product_type","description")))]
+          print("Filament-achtige rijen:", len(hits))
+          for r in hits[:6]:
+              print({k: (v[:120] if isinstance(v, str) else v) for k, v in r.items() if v})
+          print("Voorbeeld niet-filament:", {k: v[:80] for k, v in rows[0].items() if v})
+          PY
