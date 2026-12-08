@@ -261,7 +261,8 @@
     "levertijd": {"dagen": [3, 9], "bron": "winkel"},
     "type": "catalogus",
     "methode": "shopify",
-    "affiliate": false,
+    "affiliate": true,
+    "affiliate_sjabloon": "https://snapmaker.sjv.io/c/8381885/4128315/16240?u={url}",
     "url": "https://eu.snapmaker.com",
     "bulk": {
       "label": "2+ rollen 20%, 4+ 30%, 6+ 35%, 10+ 43% korting",
