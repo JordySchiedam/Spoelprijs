@@ -174,6 +174,23 @@ select:hover { border-color: #c9ced3; }
 .fvoet button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 8px 10px; border-radius: 999px; }
 .fvoet button.klaar { background: var(--ink); color: #fff; padding: 8px 18px; }
 @media (max-width: 720px) { .fpaneel { max-height: 60vh; overflow-y: auto; } }
+/* Desktop: filters als zijbalk links (op telefoon blijft de Filters-knop met uitklappaneel) */
+.mainrij { display: block; }
+@media (min-width: 1000px) {
+  .mainwrap, .bar .wrap { max-width: 1320px; }
+  .zijbalk .msel > button { text-align: left; }
+  .mainrij { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .zijbalk { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; padding: 26px 2px 16px 0; }
+  .zijbalk .fpaneel { border-top: 0; padding-top: 0; display: grid; }
+  .zijbalk .fpaneel[hidden] { display: grid; }
+  .zijbalk .frij { flex-direction: column; align-items: stretch; gap: 10px; }
+  .zijbalk .frij select, .zijbalk .msel > button { width: 100%; max-width: none; box-sizing: border-box; }
+  .zijbalk .msel { width: 100%; }
+  .zijbalk .mpaneel { position: static; width: auto; box-shadow: none; margin-top: 6px; }
+  .zijbalk .fvoet { justify-content: flex-start; }
+  .zijbalk .fvoet .klaar { display: none; }
+  .filterknop { display: none; }
+}
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
 .switch input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #cfd5da; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
@@ -191,6 +208,33 @@ main { padding-bottom: 24px; }
 .row > .head { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1.4fr) 120px 20px; gap: 18px; align-items: center; padding: 16px 8px; border-radius: 10px; }
 .row > .head:hover { background: var(--panel); }
 .row > .head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Rasterweergave: 4 kaarten naast elkaar (3 op tablet, 2 op telefoon); een opengeklapt filament beslaat de hele rij */
+.weergave { display: inline-flex; gap: 4px; }
+.weergave button { all: unset; cursor: pointer; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink); }
+.weergave button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.list.grid { border-top: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.list.grid > .empty { grid-column: 1 / -1; }
+.list.grid .row { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+.list.grid .row.open { grid-column: 1 / -1; }
+.list.grid .row > .head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "s k" "n n" "c c"; gap: 10px 8px; align-items: start; padding: 14px; border-radius: 0; }
+.list.grid .row > .head .spool { grid-area: s; }
+.list.grid .row > .head > div:not(.shops):not(.kg) { grid-area: n; }
+.list.grid .row > .head .shops { grid-area: c; }
+.list.grid .row > .head .kg { grid-area: k; }
+.list.grid .shops .chip:nth-child(n+3) { display: none; }
+.list.grid .chev { display: none; }
+.list.grid .kg .num { font-size: 19px; }
+.list.grid .detail { padding: 0 14px 16px; }
+@media (max-width: 999px) { .list.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .list.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .list.grid .row > .head { padding: 10px; gap: 8px 6px; }
+  .list.grid .pname { font-size: 14px; }
+  .list.grid .pmeta { font-size: 12px; }
+  .list.grid .kg .num { font-size: 16px; }
+  .list.grid .chip { font-size: 11px; padding: 3px 7px; }
+  .list.grid .row .shops { grid-column: auto; grid-row: auto; }
+}
 .spool { width: 40px; height: 44px; display: block; }
 .pname { font-weight: 600; line-height: 1.3; }
 .pname .rank { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
@@ -389,10 +433,14 @@ footer .populair a { color: var(--muted); }
   </div>
 </div>
 
-<main class="wrap">
+<main class="wrap mainwrap">
+<div class="mainrij">
+<aside class="zijbalk" id="zijbalk" aria-label="Filters"></aside>
+<div class="mainkolom">
   <div class="listhead">
     <h2 id="titel">Alle filamenten</h2>
     <p id="count" aria-live="polite"></p>
+    <span class="weergave" role="group" aria-label="Weergave"><button type="button" data-weergave="grid">Raster</button><button type="button" data-weergave="lijst">Lijst</button></span>
   </div>
   <div class="printkeuze" role="group" aria-label="Prijs tonen per"><span>Prijs per:</span>
     <button type="button" data-print="">kilo</button><button type="button" data-print="15" title="Een Benchy-bootje van ongeveer 15 gram">Benchy 15 g</button><button type="button" data-print="50" title="Een beeldje van ongeveer 50 gram">Beeldje 50 g</button><button type="button" data-print="300" title="Een groot model van ongeveer 300 gram">Groot model 300 g</button>
@@ -404,6 +452,8 @@ footer .populair a { color: var(--muted); }
     <button type="button" class="soonbtn" id="soonbtn" aria-expanded="false"></button>
     <div class="soonlist" id="soonlist"></div>
   </section>
+</div>
+</div>
 </main>
 
 <section class="how" id="hoe-het-werkt">
@@ -907,6 +957,17 @@ function start(data) {
       '</button><div class="detail">' + tabel + '</div></article>';
   }
 
+  // Weergave: raster (standaard) of lijst, onthouden in deze browser
+  var weergave = "grid";
+  try { if (localStorage.getItem("spoelprijs-weergave") === "lijst") weergave = "lijst"; } catch (e) {}
+  function zetWeergave() {
+    $("list").classList.toggle("grid", weergave === "grid");
+    Array.prototype.forEach.call(document.querySelectorAll(".weergave button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.weergave === weergave)); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".weergave button"), function (b) {
+    b.addEventListener("click", function () { weergave = b.dataset.weergave; try { localStorage.setItem("spoelprijs-weergave", weergave); } catch (e) {} zetWeergave(); });
+  });
+  zetWeergave();
   // Filterpaneel: alle extra filters achter één knop
   function telFilters() {
     var n = state.brands.length + state.winkels.length + (state.kleur ? 1 : 0) + (state.gewicht ? 1 : 0) + (state.spoel ? 1 : 0)
@@ -923,6 +984,15 @@ function start(data) {
     ["kleur", "gewicht", "spoel"].forEach(function (id) { $(id).value = ""; $(id).dispatchEvent(new Event("change")); });
     ["voorraad", "matfilter", "bundelfilter", "bulk", "favfilter", "belgie", "prime"].forEach(function (id) { if ($(id).checked) { $(id).checked = false; $(id).dispatchEvent(new Event("change")); } });
   });
+  // Op de computer staat het filterpaneel als zijbalk links; op telefoon/tablet achter de Filters-knop in de balk
+  var breed = window.matchMedia("(min-width: 1000px)");
+  function plaatsPaneel() {
+    var pn = $("filterpaneel");
+    if (breed.matches) { $("zijbalk").appendChild(pn); pn.hidden = false; }
+    else { $("vergelijk").querySelector(".wrap").appendChild(pn); pn.hidden = $("filterknop").getAttribute("aria-expanded") !== "true"; }
+  }
+  if (breed.addEventListener) breed.addEventListener("change", plaatsPaneel); else if (breed.addListener) breed.addListener(plaatsPaneel);
+  plaatsPaneel();
   function render() {
     telFilters();
     // Materiaalknoppen met aantallen
