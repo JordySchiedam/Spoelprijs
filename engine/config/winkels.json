@@ -243,7 +243,8 @@
     "bulk": {
       "label": "4+ rollen vanaf € 15,99",
       "pagina": "https://eu.store.bambulab.com/pages/bambu-filament",
-      "gecontroleerd": "2026-12-07",
+      "los": {"spoel": 25.99, "refill": 22.99},
+      "gecontroleerd": "2026-12-08",
       "producten": "^((pla basic|pla matte|petg hf|petg translucent|abs)( refill)?|pla silk\\+)( [\u2013-] |$)",
       "staffel": [{"vanaf": 4, "spoel": 18.99, "refill": 15.99}, {"vanaf": 6, "spoel": 16.99, "refill": 13.99}]
     },

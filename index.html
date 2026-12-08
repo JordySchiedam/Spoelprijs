@@ -523,11 +523,11 @@ function start(data) {
     return (new Date(data.updated) - new Date(b.gecontroleerd)) / 864e5 > 14 ? null : b;
   }
   function bulkGeldt(p, shop) { var b = bulkVan(shop); try { return !!b && (!b.producten || new RegExp(b.producten, "i").test(p.name || "")); } catch (e) { return false; } }
-  // Staffel als tekst, per product: "2+ −20% · 4+ −30%"; bij vaste staffelprijzen (Bambu) rekenen we het percentage uit t.o.v. de losse prijs
+  // Staffel als tekst, per product: "2+ −20% · 4+ −30%"; bij vaste staffelprijzen (Bambu) rekenen we het percentage uit t.o.v. de losse prijs op hun bulkpagina (b.los), anders t.o.v. onze prijs
   function bulkTekst(p, o) {
     var b = bulkVan(o.shop); if (!b || !b.staffel || !b.staffel.length) return b ? b.label : "";
     var del = b.staffel.map(function (t) {
-      var pct = t.korting != null ? t.korting : (function () { var v = isRefill(p) ? t.refill : t.spoel; return v != null && o.price > 0 ? Math.round((1 - v / o.price) * 100) : 0; })();
+      var pct = t.korting != null ? t.korting : (function () { var v = isRefill(p) ? t.refill : t.spoel, ref = b.los ? (isRefill(p) ? b.los.refill : b.los.spoel) : o.price; return v != null && ref > 0 ? Math.round((1 - v / ref) * 100) : 0; })();
       return pct > 0 ? (t.naam || t.vanaf + "+") + " \u2212" + pct + "%" : null;
     }).filter(Boolean);
     return del.length ? del.join(" \u00b7 ") : b.label;
