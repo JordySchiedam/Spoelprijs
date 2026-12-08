@@ -162,6 +162,18 @@ select:hover { border-color: #c9ced3; }
 .mvoet button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 6px 8px; border-radius: 8px; }
 .mvoet button.klaar { background: var(--ink); color: #fff; padding: 6px 14px; }
 @media (max-width: 720px) { .mpaneel { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; } .mlijst { max-height: 50vh; } }
+.filterknop { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--bg); border: 1px solid var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.filterknop[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.filtertel { font-family: var(--font-mono); font-size: 11px; background: var(--ink); color: #fff; border-radius: 999px; padding: 1px 7px; }
+.filterknop[aria-expanded="true"] .filtertel { background: #fff; color: var(--ink); }
+.fpaneel { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 14px; }
+.fpaneel[hidden] { display: none; }
+.fgroep h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.frij { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+.fvoet { display: flex; justify-content: space-between; gap: 8px; }
+.fvoet button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 8px 10px; border-radius: 999px; }
+.fvoet button.klaar { background: var(--ink); color: #fff; padding: 8px 18px; }
+@media (max-width: 720px) { .fpaneel { max-height: 60vh; overflow-y: auto; } }
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
 .switch input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #cfd5da; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
@@ -323,6 +335,18 @@ footer .populair a { color: var(--muted); }
   <div class="wrap">
     <div class="seg" id="seg" role="group" aria-label="Materiaal"></div>
     <div class="right">
+      <label for="sort" class="sr">Sorteren</label>
+      <select id="sort">
+        <option value="kg">Laagste prijs per kg</option>
+        <option value="price">Laagste prijs</option>
+        <option value="save">Grootste besparing</option>
+        <option value="name">Naam A–Z</option>
+      </select>
+      <label class="switch" for="ship"><input type="checkbox" id="ship" checked> Incl. verzending</label>
+      <button type="button" id="filterknop" class="filterknop" aria-expanded="false" aria-controls="filterpaneel">Filters<span id="filtertel" class="filtertel" hidden></span></button>
+    </div>
+    <div class="fpaneel" id="filterpaneel" hidden>
+      <div class="fgroep"><h3>Product</h3><div class="frij">
       <div class="msel" id="brandkeuze">
         <button type="button" id="brandknop" aria-haspopup="true" aria-expanded="false" aria-controls="brandpaneel">Alle merken</button>
         <div class="mpaneel" id="brandpaneel" role="group" aria-label="Merken" hidden>
@@ -332,6 +356,16 @@ footer .populair a { color: var(--muted); }
           <div class="mvoet"><button type="button" id="brandwis">Wis selectie</button><button type="button" id="brandklaar" class="klaar">Klaar</button></div>
         </div>
       </div>
+      <label for="kleur" class="sr">Kleur</label>
+      <select id="kleur"><option value="">Alle kleuren</option></select>
+      <label for="gewicht" class="sr">Gewicht</label>
+      <select id="gewicht" title="Standaard tonen we losse rollen tot 1 kg; kies Alle gewichten voor grote spoelen en bundels"><option value="">Tot 1 kg (standaard)</option><option value="alle">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
+      <label for="spoel" class="sr">Spoel of refill</label>
+      <select id="spoel" title="Refills (navullingen) worden zonder spoel geleverd"><option value="">Met spoel (standaard)</option><option value="refill">Alleen refills</option><option value="alle">Met spoel én refills</option></select>
+      <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
+      <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
+      </div></div>
+      <div class="fgroep"><h3>Winkel &amp; levering</h3><div class="frij">
       <div class="msel" id="winkelkeuze">
         <button type="button" id="winkelknop" aria-haspopup="true" aria-expanded="false" aria-controls="winkelpaneel">Alle winkels</button>
         <div class="mpaneel" id="winkelpaneel" role="group" aria-label="Winkels" hidden>
@@ -341,28 +375,16 @@ footer .populair a { color: var(--muted); }
           <div class="mvoet"><button type="button" id="winkelwis">Wis selectie</button><button type="button" id="winkelklaar" class="klaar">Klaar</button></div>
         </div>
       </div>
-      <label for="kleur" class="sr">Kleur</label>
-      <select id="kleur"><option value="">Alle kleuren</option></select>
-      <label for="gewicht" class="sr">Gewicht</label>
-      <select id="gewicht" title="Standaard tonen we losse rollen tot 1 kg; kies Alle gewichten voor grote spoelen en bundels"><option value="">Tot 1 kg (standaard)</option><option value="alle">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
-      <label for="spoel" class="sr">Spoel of refill</label>
-      <select id="spoel" title="Refills (navullingen) worden zonder spoel geleverd"><option value="">Met spoel (standaard)</option><option value="refill">Alleen refills</option><option value="alle">Met spoel én refills</option></select>
-      <label for="sort" class="sr">Sorteren</label>
-      <select id="sort">
-        <option value="kg">Laagste prijs per kg</option>
-        <option value="price">Laagste prijs</option>
-        <option value="save">Grootste besparing</option>
-        <option value="name">Naam A–Z</option>
-      </select>
-      <label class="switch" for="ship"><input type="checkbox" id="ship" checked> Incl. verzending</label>
       <label class="switch" for="voorraad"><input type="checkbox" id="voorraad"> Alleen op voorraad</label>
-      <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
-      <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
-      <label class="switch" for="favfilter" title="Klik op het hartje bij een filament om het te bewaren; dit blijft in deze browser bewaard"><input type="checkbox" id="favfilter"> Alleen favorieten <span id="favaantal"></span></label>
-      <label class="switch" for="bulk" title="Rekent met de bulkkorting van winkels (zoals Bambu Lab, Snapmaker en Joybuy) en met de verzendkosten verdeeld over het aantal rollen dat je kiest"><input type="checkbox" id="bulk"> Ik koop in bulk</label>
-      <label class="switch" for="rollen" title="Aantal rollen in je bestelling; sommige winkels geven pas korting vanaf 6 of 8 rollen">Aantal rollen <select id="rollen"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select></label>
       <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
       <label class="switch" for="belgie" title="Rekent met de verzendkosten naar België en verbergt winkels die niet naar België leveren"><input type="checkbox" id="belgie"> Ik woon in België</label>
+      </div></div>
+      <div class="fgroep"><h3>Overig</h3><div class="frij">
+      <label class="switch" for="bulk" title="Rekent met de bulkkorting van winkels (zoals Bambu Lab, Snapmaker en Joybuy) en met de verzendkosten verdeeld over het aantal rollen dat je kiest"><input type="checkbox" id="bulk"> Ik koop in bulk</label>
+      <label class="switch" for="rollen" title="Aantal rollen in je bestelling; sommige winkels geven pas korting vanaf 6 of 8 rollen">Aantal rollen <select id="rollen"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select></label>
+      <label class="switch" for="favfilter" title="Klik op het hartje bij een filament om het te bewaren; dit blijft in deze browser bewaard"><input type="checkbox" id="favfilter"> Alleen favorieten <span id="favaantal"></span></label>
+      </div></div>
+      <div class="fvoet"><button type="button" id="filterwis">Wis alle filters</button><button type="button" id="filterklaar" class="klaar">Toon resultaten</button></div>
     </div>
   </div>
 </div>
@@ -885,7 +907,24 @@ function start(data) {
       '</button><div class="detail">' + tabel + '</div></article>';
   }
 
+  // Filterpaneel: alle extra filters achter één knop
+  function telFilters() {
+    var n = state.brands.length + state.winkels.length + (state.kleur ? 1 : 0) + (state.gewicht ? 1 : 0) + (state.spoel ? 1 : 0)
+      + [state.voorraad, state.matte, state.bundel, state.bulk, state.alleenFav, state.be, state.prime].filter(Boolean).length;
+    var t = $("filtertel"); t.textContent = n; t.hidden = !n;
+  }
+  $("filterknop").addEventListener("click", function () {
+    var open = $("filterpaneel").hidden;
+    $("filterpaneel").hidden = !open; $("filterknop").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  $("filterklaar").addEventListener("click", function () { $("filterpaneel").hidden = true; $("filterknop").setAttribute("aria-expanded", "false"); });
+  $("filterwis").addEventListener("click", function () {
+    $("brandwis").click(); $("winkelwis").click();
+    ["kleur", "gewicht", "spoel"].forEach(function (id) { $(id).value = ""; $(id).dispatchEvent(new Event("change")); });
+    ["voorraad", "matfilter", "bundelfilter", "bulk", "favfilter", "belgie", "prime"].forEach(function (id) { if ($(id).checked) { $(id).checked = false; $(id).dispatchEvent(new Event("change")); } });
+  });
   function render() {
+    telFilters();
     // Materiaalknoppen met aantallen
     Array.prototype.forEach.call($("seg").children, function (b) {
       var m = b.dataset.mat;
