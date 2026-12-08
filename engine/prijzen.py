@@ -82,10 +82,22 @@ def parse_prijs(waarde) -> float | None:
     return p if p > 0 else None
 
 
+def _actie_geldig(periode) -> bool:
+    """Google-feeds: sale_price_effective_date is 'start/einde' (ISO). Zonder (leesbare) datum telt de actie."""
+    try:
+        einde = str(periode or "").split("/")[1].strip()
+        einde = datetime.fromisoformat(einde.replace("Z", "+00:00"))
+        if einde.tzinfo is None:
+            einde = einde.replace(tzinfo=timezone.utc)
+        return einde >= datetime.now(timezone.utc)
+    except (IndexError, ValueError):
+        return True
+
+
 def parse_voorraad(waarde) -> bool | None:
     if waarde is None:
         return None
-    s = str(waarde).strip().lower()
+    s = str(waarde).strip().lower().replace("_", " ")  # Google-feeds: in_stock / out_of_stock
     if not s:
         return None
     if any(w in s for w in ("outofstock", "out of stock", "soldout", "discontinued", "niet op voorraad", "uitverkocht")):
@@ -167,6 +179,11 @@ def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
     index: dict[str, dict] = {}
     for rij in rijen:
         prijs = parse_prijs(rij.get(kolommen.get("prijs", ""), ""))
+        if kolommen.get("prijs_actie"):
+            # Google-feeds hebben price (normaal) en sale_price (actie): de actieprijs telt als die er is
+            actie = parse_prijs(rij.get(kolommen["prijs_actie"], ""))
+            if actie is not None and actie > 0 and _actie_geldig(rij.get(kolommen.get("prijs_actie_datum", ""), "")):
+                prijs = actie
         if prijs is None:
             continue
         valuta = (rij.get(kolommen.get("valuta", ""), "") or "").strip().upper() if kolommen.get("valuta") else ""

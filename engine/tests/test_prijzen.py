@@ -468,6 +468,27 @@ class TestPriceSpecification(unittest.TestCase):
         self.assertEqual((p["brand"], p["material"], p["weight"], p["colorName"]), ("Polymaker", "PLA", 1000, "Rood"))
 
 
+    def test_google_feed_actieprijs_en_voorraad(self):
+        kol = {"ean": "gtin", "id": "id", "naam": "title", "prijs": "price", "prijs_actie": "sale_price",
+               "prijs_actie_datum": "sale_price_effective_date", "voorraad": "availability", "url": "aw_deep_link"}
+        ruw = (
+            "id,title,gtin,price,sale_price,sale_price_effective_date,availability,aw_deep_link\n"
+            "1,A PLA 1 kg,111,9.99 EUR,8.99 EUR,2099-01-01T00:00+0000/2099-01-08T00:00+0000,in_stock,https://x/1\n"
+            "2,B PETG 1 kg,222,13.99 EUR,8.99 EUR,2020-01-01T00:00+0000/2020-01-08T00:00+0000,out_of_stock,https://x/2\n"
+        ).encode()
+        idx = pz.lees_feed(ruw, kol)
+        self.assertEqual(idx["ean:111"]["price"], 8.99)       # actieprijs geldt
+        self.assertTrue(idx["ean:111"]["stock"])
+        self.assertEqual(idx["ean:222"]["price"], 13.99)      # verlopen actie: gewone prijs
+        self.assertFalse(idx["ean:222"]["stock"])             # out_of_stock
+
+    def test_joybuy_feed_sluit_lampen_resin_en_printers_uit(self):
+        for titel in ("Aigostar WiFi slimme G95 E27 filamentlamp - gloeilamp",
+                      "ANYCUBIC Standaard 3D-printer Resin 405nm UV - Grijs, 1 kg",
+                      "Epson Matrixprinter FX-2190IIN"):
+            self.assertIsNone(pz.herken_filament(titel, "Electronics > Print, Copy, Scan & Fax > 3D Printers", "", "", ""), titel)
+
+
 if __name__ == "__main__":
     unittest.main()
 
