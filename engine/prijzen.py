@@ -441,6 +441,25 @@ def sleutel_van(p: dict) -> str:
     return f"{merk}|{naam}|{norm(kleur_nl(p.get('colorName')))}|{p.get('weight')}"
 
 
+_KORT_MATERIAAL = re.compile(r"^(PLA\+?|PETG|ABS|ASA|TPU|PA\d*|PC)(?:[ -]?(Basic|Basis|Plus|Lite|Pro|HF|CF))?", re.I)
+_KORT_VARIANT = re.compile(r"\b(Matte?|Silk|Textuur|Texture|Metallic|Glitter|Marble|Marmer|Glow|Rainbow|Dual|Tri|Transparent|Translucent)\b", re.I)
+
+
+def korte_naam(naam: str) -> str:
+    """Joybuy zet reclametekst in de titel ('PLA-Basic - Hoge snelheid & kosteneffectief ...'). Hou het materiaal
+    over, plus een eventueel variantwoord (Matte, Silk, Textuur ...); de kleur staat al in een eigen veld."""
+    m = _KORT_MATERIAAL.match(naam.strip())
+    if not m or len(naam.strip()) <= m.end() + 1:
+        return naam
+    rest = naam[m.end():]
+    kort = m.group(0).replace(" -", "-").strip()
+    if m.group(2) and "-" not in kort and " " not in kort:
+        kort = f"{m.group(1)}-{m.group(2)}"
+    kort = re.sub(r"\bBasis\b", "Basic", kort)  # Nederlandse spelling in titels, elders heet het Basic
+    extra = [v.group(1).capitalize() for v in _KORT_VARIANT.finditer(rest[:40])]
+    return " ".join([kort] + [e for e in dict.fromkeys(extra)]).strip()
+
+
 def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) -> list[dict]:
     """Voegt alle filamenten uit feeds/catalogi met "auto_catalogus" toe die nog niet in de catalogus staan.
     Hetzelfde filament bij een tweede winkel (zelfde EAN of zelfde merk/naam/kleur/gewicht) wordt
@@ -465,6 +484,8 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), extra)
             if not p:
                 continue
+            if w.get("naam_opschonen"):
+                p["name"] = korte_naam(p["name"])
             sl = sleutel_van(p)
             if sl in per_sleutel:
                 ander = per_sleutel[sl]

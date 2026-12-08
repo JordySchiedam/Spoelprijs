@@ -601,6 +601,7 @@
     },
     "verzending": 3.99,
     "gratis_vanaf": 29,
+    "naam_opschonen": true,
     "auto_catalogus": true,
     "auto_max": 400,
     "land": "NL",

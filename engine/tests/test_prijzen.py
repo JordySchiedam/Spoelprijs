@@ -489,6 +489,20 @@ class TestPriceSpecification(unittest.TestCase):
             self.assertIsNone(pz.herken_filament(titel, "Electronics > Print, Copy, Scan & Fax > 3D Printers", "", "", ""), titel)
 
 
+    def test_korte_naam_joybuy(self):
+        casos = {
+            "PLA-Basic - . Hoge snelheid & kosteneffectiviteit. Upgrade PLA voor meeste printers.": "PLA-Basic",
+            "PLA+ oceaanblauw - rol voor snel en soepel printen": "PLA+",
+            "PETG : Hoge slagvastheid": "PETG",
+            "PLA Basis – spoel": "PLA Basic",
+            "PLA Basic - Textuur": "PLA Basic Textuur",
+            "PETG-Basic": "PETG-Basic",
+            "Silk PLA Goud": "Silk PLA Goud",  # begint niet met het materiaal: ongemoeid laten
+        }
+        for oud, nieuw in casos.items():
+            self.assertEqual(pz.korte_naam(oud), nieuw, oud)
+
+
 if __name__ == "__main__":
     unittest.main()
 
