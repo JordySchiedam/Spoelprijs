@@ -359,7 +359,8 @@ footer .populair a { color: var(--muted); }
       <label class="switch" for="matfilter"><input type="checkbox" id="matfilter"> Alleen mat</label>
       <label class="switch" for="bundelfilter" title="Pakketten met meerdere rollen, zoals 4 × 1 kg"><input type="checkbox" id="bundelfilter"> Alleen bundels</label>
       <label class="switch" for="favfilter" title="Klik op het hartje bij een filament om het te bewaren; dit blijft in deze browser bewaard"><input type="checkbox" id="favfilter"> Alleen favorieten <span id="favaantal"></span></label>
-      <label class="switch" for="bulk" title="Rekent met de bulkkorting van winkels (zoals Bambu Lab en Snapmaker) en met de verzendkosten verdeeld over een bestelling van 4 rollen"><input type="checkbox" id="bulk"> Ik koop in bulk (4+ rollen)</label>
+      <label class="switch" for="bulk" title="Rekent met de bulkkorting van winkels (zoals Bambu Lab, Snapmaker en Joybuy) en met de verzendkosten verdeeld over het aantal rollen dat je kiest"><input type="checkbox" id="bulk"> Ik koop in bulk</label>
+      <label class="switch" for="rollen" title="Aantal rollen in je bestelling; sommige winkels geven pas korting vanaf 6 of 8 rollen">Aantal rollen <select id="rollen"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select></label>
       <label class="switch" for="prime" title="Met Amazon Prime betaal je geen verzendkosten bij Amazon"><input type="checkbox" id="prime"> Ik heb Prime</label>
       <label class="switch" for="belgie" title="Rekent met de verzendkosten naar België en verbergt winkels die niet naar België leveren"><input type="checkbox" id="belgie"> Ik woon in België</label>
     </div>
@@ -780,6 +781,7 @@ function start(data) {
     if (u.get("land") === "be") { state.be = true; $("belgie").checked = true; herbereken(); }
     if (u.get("bundel") === "1") { state.bundel = true; $("bundelfilter").checked = true; }
     if (u.get("bulk") === "1") { state.bulk = true; $("bulk").checked = true; }
+    if ([4, 6, 8, 10].indexOf(+u.get("rollen")) >= 0) { BULK_ROLLEN = +u.get("rollen"); $("rollen").value = String(BULK_ROLLEN); }
     // ?merk=eSUN of ?merk=eSUN,SUNLU (ook hoofdletterongevoelig)
     if (u.get("merk")) {
       var gevraagd = u.get("merk").split(",").map(function (x) { return x.trim().toLowerCase(); });
@@ -803,7 +805,7 @@ function start(data) {
       if (state.mat !== "Alles") u.set("materiaal", state.mat);
       if (state.matte) u.set("mat", "1");
       if (state.bundel) u.set("bundel", "1");
-      if (state.bulk) u.set("bulk", "1");
+      if (state.bulk) { u.set("bulk", "1"); if (BULK_ROLLEN !== 4) u.set("rollen", String(BULK_ROLLEN)); }
       if (state.be) u.set("land", "be");
       if (state.brands.length) u.set("merk", state.brands.join(","));
       if (state.winkels.length) u.set("winkel", alleNL(state.winkels) ? "nl" : state.winkels.join(","));
@@ -829,6 +831,7 @@ function start(data) {
   });
   try { var pr = localStorage.getItem("spoelprijs-print"); if (pr) state.print = +pr || ""; } catch (e) {}
   $("bulk").addEventListener("change", function (e) { state.bulk = e.target.checked; herbereken(); hero(); render(); });
+  $("rollen").addEventListener("change", function (e) { BULK_ROLLEN = +e.target.value; if (state.bulk) { herbereken(); hero(); render(); } else { $("bulk").checked = true; state.bulk = true; herbereken(); hero(); render(); } });
   $("prime").addEventListener("change", function (e) { state.prime = e.target.checked; bewaar(); herbereken(); hero(); render(); });
   $("morebtn").addEventListener("click", function () { state.toon += PAGINA; render(); });
   $("soonbtn").addEventListener("click", function () { var s = $("soon"); s.classList.toggle("open"); $("soonbtn").setAttribute("aria-expanded", s.classList.contains("open")); });
@@ -852,10 +855,10 @@ function start(data) {
     var tabel = '<div class="table"><table><thead><tr><th>Winkel</th><th>Voorraad &amp; levertijd</th><th class="r">Prijs</th><th class="r">Verzending</th><th class="r">Totaal</th><th class="r">Per kg</th><th></th></tr></thead><tbody>' +
       a.offers.map(function (o, i) {
         var s = shops[o.shop] || {}, v = verzend(o), best = i === 0 && o.stock;
-        return '<tr class="' + (best ? "cheapest" : "") + '"><td class="c-w"><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="nofollow noopener">Bulkkorting: ' + esc(bulkVan(o.shop).label) + '</a>' : '') + '</td>' +
+        return '<tr class="' + (best ? "cheapest" : "") + '"><td class="c-w"><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="' + (s.affiliate ? "sponsored " : "") + 'nofollow noopener">Bulkkorting: ' + esc(bulkVan(o.shop).label) + '</a>' : '') + '</td>' +
           '<td class="c-v"><span class="stock ' + (o.stock ? "in" : "out") + '">' + (o.stock ? "Op voorraad" : "Niet op voorraad") + '</span>' + leverIcoon(o) +
           (o.stale ? '<span class="old">prijs van ' + new Date(o.checked).toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) + '</span>' : '') + '</td>' +
-          '<td class="r num c-p"><span class="ml">Prijs </span>' + eur.format(prijs(o)) + (prijs(o) < o.price ? '<span class="old">bij ' + BULK_ROLLEN + '+ rollen (los ' + eur.format(o.price) + ')</span>' : '') + '</td><td class="r num c-s"><span class="ml">Verzending </span>' + (v ? eur.format(v) + (state.bulk ? '<span class="old">per rol</span>' : '') : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +
+          '<td class="r num c-p"><span class="ml">Prijs </span>' + eur.format(prijs(o)) + (prijs(o) < o.price ? '<span class="old">bij ' + BULK_ROLLEN + ' rollen (los ' + eur.format(o.price) + ')</span>' : '') + '</td><td class="r num c-s"><span class="ml">Verzending </span>' + (v ? eur.format(v) + (state.bulk ? '<span class="old">per rol</span>' : '') : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +
           '<td class="r num c-t"><strong>' + eur.format(prijs(o) + v) + '</strong></td><td class="r num c-k">' + eur.format(total(o) / kg) + '<span class="ml"> /kg</span></td>' +
           '<td class="c-g"><a class="go' + (best ? "" : " ghost") + '" href="' + esc(link(p, o)) + '" target="_blank" rel="' + (s.affiliate ? "sponsored nofollow noopener" : "nofollow noopener") + '">Naar winkel</a>' +
           (s.affiliate ? '<span class="ad">advertentielink</span>' : '') + '</td></tr>';
