@@ -523,6 +523,15 @@ function start(data) {
     return (new Date(data.updated) - new Date(b.gecontroleerd)) / 864e5 > 14 ? null : b;
   }
   function bulkGeldt(p, shop) { var b = bulkVan(shop); try { return !!b && (!b.producten || new RegExp(b.producten, "i").test(p.name || "")); } catch (e) { return false; } }
+  // Staffel als tekst, per product: "2+ −20% · 4+ −30%"; bij vaste staffelprijzen (Bambu) rekenen we het percentage uit t.o.v. de losse prijs
+  function bulkTekst(p, o) {
+    var b = bulkVan(o.shop); if (!b || !b.staffel || !b.staffel.length) return b ? b.label : "";
+    var del = b.staffel.map(function (t) {
+      var pct = t.korting != null ? t.korting : (function () { var v = isRefill(p) ? t.refill : t.spoel; return v != null && o.price > 0 ? Math.round((1 - v / o.price) * 100) : 0; })();
+      return pct > 0 ? (t.naam || t.vanaf + "+") + " \u2212" + pct + "%" : null;
+    }).filter(Boolean);
+    return del.length ? del.join(" \u00b7 ") : b.label;
+  }
   function prijs(o) {
     var p = o._p; if (!state.bulk || !p || !bulkGeldt(p, o.shop)) return o.price;
     var trede = null; bulkVan(o.shop).staffel.forEach(function (t) { if (t.vanaf <= BULK_ROLLEN) trede = t; });
@@ -855,7 +864,7 @@ function start(data) {
     var tabel = '<div class="table"><table><thead><tr><th>Winkel</th><th>Voorraad &amp; levertijd</th><th class="r">Prijs</th><th class="r">Verzending</th><th class="r">Totaal</th><th class="r">Per kg</th><th></th></tr></thead><tbody>' +
       a.offers.map(function (o, i) {
         var s = shops[o.shop] || {}, v = verzend(o), best = i === 0 && o.stock;
-        return '<tr class="' + (best ? "cheapest" : "") + '"><td class="c-w"><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="' + (s.affiliate ? "sponsored " : "") + 'nofollow noopener">Bulkkorting: ' + esc(bulkVan(o.shop).label) + '</a>' : '') + '</td>' +
+        return '<tr class="' + (best ? "cheapest" : "") + '"><td class="c-w"><strong>' + esc(shopNaam(o.shop)) + '</strong>' + (best ? '<span class="badge">goedkoopst</span>' : '') + (bulkGeldt(p, o.shop) ? '<a class="old bulklink" href="' + esc(bulkVan(o.shop).pagina) + '" target="_blank" rel="' + (s.affiliate ? "sponsored " : "") + 'nofollow noopener">Bulkkorting: ' + esc(bulkTekst(p, o)) + '</a>' : '') + '</td>' +
           '<td class="c-v"><span class="stock ' + (o.stock ? "in" : "out") + '">' + (o.stock ? "Op voorraad" : "Niet op voorraad") + '</span>' + leverIcoon(o) +
           (o.stale ? '<span class="old">prijs van ' + new Date(o.checked).toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) + '</span>' : '') + '</td>' +
           '<td class="r num c-p"><span class="ml">Prijs </span>' + eur.format(prijs(o)) + (prijs(o) < o.price ? '<span class="old">bij ' + BULK_ROLLEN + ' rollen (los ' + eur.format(o.price) + ')</span>' : '') + '</td><td class="r num c-s"><span class="ml">Verzending </span>' + (v ? eur.format(v) + (state.bulk ? '<span class="old">per rol</span>' : '') : "gratis") + (beSchatting(o.shop) ? '<span class="old" title="Verzendkosten naar België voor deze winkel nog niet nagekeken; we rekenen met het Nederlandse tarief">schatting</span>' : '') + '</td>' +

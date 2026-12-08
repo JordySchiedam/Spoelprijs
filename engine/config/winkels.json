@@ -603,7 +603,7 @@
       "label": "8 bestellen, 6 betalen (25% korting)",
       "pagina": "https://www.awin1.com/cread.php?awinmid=123930&awinaffid=3163478&ued=https%3A%2F%2Fwww.joybuy.nl%2Fs-for-addon%3Ftype%3D0%26promotionId%3D80012873948%26skuId%3D10323368",
       "gecontroleerd": "2026-12-08",
-      "staffel": [{"vanaf": 8, "korting": 25}]
+      "staffel": [{"vanaf": 8, "korting": 25, "naam": "8 voor 6"}]
     },
     "verzending": 3.99,
     "gratis_vanaf": 29,
