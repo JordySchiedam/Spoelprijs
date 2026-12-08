@@ -19,10 +19,13 @@ jobs:
           rows = list(csv.DictReader(open("feed.csv", encoding="utf-8-sig", newline="")))
           print("Aantal rijen:", len(rows))
           print("Kolommen:", list(rows[0].keys()))
-          pat = re.compile(r"filament|\bpla\b|petg|\babs\b|\btpu\b", re.I)
-          hits = [r for r in rows if pat.search(" ".join(str(v) for k, v in r.items() if k in ("title","product_name","product_type","description")))]
-          print("Filament-achtige rijen:", len(hits))
-          for r in hits[:6]:
-              print({k: (v[:120] if isinstance(v, str) else v) for k, v in r.items() if v})
-          print("Voorbeeld niet-filament:", {k: v[:80] for k, v in rows[0].items() if v})
+          pat = re.compile(r"filament", re.I)
+          hits = [r for r in rows if pat.search(r.get("title","")) or "3D" in r.get("google_product_category","")]
+          print("Filament/3D rijen:", len(hits))
+          from collections import Counter
+          print(Counter(r["google_product_category"][:90] for r in hits).most_common(8))
+          keys = ("id","title","brand","gtin","price","sale_price","availability","shipping","product_weight","shipping_weight","color","material","unit_pricing_measure","google_product_category","item_group_id","multipack","is_bundle")
+          for r in hits[:14]:
+              print({k: r[k][:110] for k in keys if r.get(k)})
+          print("aw_deep_link voorbeeld:", hits[0]["aw_deep_link"][:160] if hits else "-")
           PY
