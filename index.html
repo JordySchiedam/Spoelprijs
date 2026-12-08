@@ -191,6 +191,22 @@ select:hover { border-color: #c9ced3; }
   .zijbalk .fvoet .klaar { display: none; }
   .filterknop { display: none; }
 }
+.kleurdetails { display: none; }
+@media (min-width: 1000px) {
+  #kleur { display: none; }
+  .kleurdetails { display: block; width: 100%; }
+  .kleurdetails summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 6px 2px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .kleurdetails summary::-webkit-details-marker { display: none; }
+  .kleurdetails summary::after { content: ""; width: 8px; height: 8px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(45deg); transition: transform .15s; margin-right: 4px; }
+  .kleurdetails[open] summary::after { transform: rotate(-135deg); }
+  .kleurlijst { display: grid; gap: 2px; padding: 4px 0 6px; }
+  .kleurlijst button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; font-size: 14px; color: var(--ink); }
+  .kleurlijst button:hover { background: var(--panel); }
+  .kleurlijst button[aria-pressed="true"] { background: var(--panel); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .kleurlijst button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .kleurlijst .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .kleurlijst small { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+}
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
 .switch input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #cfd5da; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
@@ -402,6 +418,7 @@ footer .populair a { color: var(--muted); }
       </div>
       <label for="kleur" class="sr">Kleur</label>
       <select id="kleur"><option value="">Alle kleuren</option></select>
+      <details class="kleurdetails" id="kleurdetails" open><summary>Kleur</summary><div class="kleurlijst" id="kleurlijst" role="group" aria-label="Kleur"></div></details>
       <label for="gewicht" class="sr">Gewicht</label>
       <select id="gewicht" title="Standaard tonen we losse rollen tot 1 kg; kies Alle gewichten voor grote spoelen en bundels"><option value="">Tot 1 kg (standaard)</option><option value="alle">Alle gewichten</option><option value="klein">Minder dan 1 kg</option><option value="1kg">1 kg</option><option value="groot">Meer dan 1 kg</option></select>
       <label for="spoel" class="sr">Spoel of refill</label>
@@ -843,6 +860,19 @@ function start(data) {
     if (!telKleur[k]) return;
     var o = document.createElement("option"); o.value = k; o.textContent = k + " (" + telKleur[k] + ")"; $("kleur").appendChild(o);
   });
+  // Kleurkeuze met staaltjes (zijbalk op de computer); op telefoon blijft de keuzelijst
+  var kleurHex = { "Transparant": "repeating-conic-gradient(#e3e8ea 0% 25%, #fff 0% 50%) 50% / 8px 8px", "Meerkleurig": "conic-gradient(#d23b2f, #f2c230, #3c9a4a, #2f6fd6, #7d4fc4, #d23b2f)", "Overig": "#c3c8cc" };
+  KLEURGROEPEN.forEach(function (k) { if (k[2] && !kleurHex[k[0]]) kleurHex[k[0]] = k[2]; });
+  Array.prototype.forEach.call($("kleur").options, function (o) {
+    if (!o.value) return;
+    var b = document.createElement("button"); b.type = "button"; b.dataset.kleur = o.value; b.setAttribute("aria-pressed", "false");
+    var d = document.createElement("span"); d.className = "dot"; d.style.background = kleurHex[o.value] || "#c3c8cc";
+    var n = document.createElement("small"); n.textContent = telKleur[o.value];
+    b.appendChild(d); b.appendChild(document.createTextNode(o.value)); b.appendChild(n);
+    b.addEventListener("click", function () { $("kleur").value = state.kleur === o.value ? "" : o.value; $("kleur").dispatchEvent(new Event("change")); });
+    $("kleurlijst").appendChild(b);
+  });
+  function kleurLijstBij() { Array.prototype.forEach.call($("kleurlijst").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.kleur === state.kleur)); }); }
   $("kleur").addEventListener("change", function (e) { state.kleur = e.target.value; state.toon = PAGINA; render(); });
   $("gewicht").addEventListener("change", function (e) { state.gewicht = e.target.value; state.toon = PAGINA; render(); });
   $("spoel").addEventListener("change", function (e) { state.spoel = e.target.value; state.toon = PAGINA; render(); });
@@ -994,7 +1024,7 @@ function start(data) {
   if (breed.addEventListener) breed.addEventListener("change", plaatsPaneel); else if (breed.addListener) breed.addListener(plaatsPaneel);
   plaatsPaneel();
   function render() {
-    telFilters();
+    telFilters(); kleurLijstBij();
     // Materiaalknoppen met aantallen
     Array.prototype.forEach.call($("seg").children, function (b) {
       var m = b.dataset.mat;
