@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Nooit twee runs tegelijk: een tweede run wacht tot de eerste klaar is (data.json niet dubbel opslaan).
+concurrency:
+  group: prijzen
+  cancel-in-progress: false
+
 jobs:
   prijzen:
     runs-on: ubuntu-latest

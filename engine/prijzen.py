@@ -409,6 +409,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     naam = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", naam, flags=re.I)  # "Refill Refill"
     # bol-titels: reclamezinnen en de streepjes die overblijven na het weghalen van merk/gewicht/1.75 mm
     naam = re.sub(r"\b(morgen\s+in\s+huis|snelle\s+levering|voor\s+(en\s+|&\s+)?(3d|fdm)\b.*|voor\s*$)", " ", naam, flags=re.I)
+    naam = re.sub(r"[-–\s]*\ben\s+3d[- ]?pen(s)?\b", " ", naam, flags=re.I)  # bol: "... voor 3D printers en 3D pen"
     naam = re.sub(r"\(\s*[-–\s]*\)", " ", naam)
     naam = re.sub(r"(\s*[-–]\s*){2,}", " – ", naam)
     naam = netjes(re.sub(r"\s+", " ", naam).strip(" -–")) or materiaal
