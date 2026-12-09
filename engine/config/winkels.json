@@ -232,7 +232,7 @@
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
-    "levertijd": {"dagen": [3, 10], "bron": "schatting"},
+    "levertijd": {"dagen": [3, 10], "bron": "winkel"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -509,7 +509,7 @@
   },
   "spectrum": {
     "naam": "Spectrum Filaments",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {"dagen": [3, 9], "bron": "winkel"},
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
