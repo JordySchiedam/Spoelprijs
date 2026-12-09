@@ -113,6 +113,20 @@ a { color: inherit; }
 .histtabs { display: inline-flex; gap: 4px; }
 .histtab { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
 .histtab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* Prijs- en voorraadalert */
+.alert { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.alert h4 { margin: 0 0 4px; font-size: 14px; }
+.alert p { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+.alert .arij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.alert select, .alert input[type=email], .alert input[type=number] { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; }
+.alert input[type=email] { flex: 1 1 200px; }
+.alert input[type=number] { width: 110px; }
+.alert button.abtn { font: inherit; font-weight: 600; font-size: 14px; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #fff; border: 1px solid var(--accent); cursor: pointer; }
+.alert button.abtn[disabled] { opacity: .6; cursor: default; }
+.alert .klein { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.alert .amsg { font-weight: 600; font-size: 14px; color: var(--good); margin: 8px 0 0; }
+.alert .amsg.fout { color: #b3261e; }
+.alert label.alab { font-size: 13px; color: var(--muted); }
 .histnote { margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
 .histgood { color: var(--good); font-weight: 600; }
 .histsvg { width: 100%; height: auto; display: block; }
@@ -498,7 +512,7 @@ footer .populair a { color: var(--muted); }
       <p><strong>Spoelprijs</strong><br>Een project van The IT Assistant<br>KvK 78095131</p>
       <p><strong>Contact</strong><br><a href="mailto:info@spoelprijs.nl">info@spoelprijs.nl</a><br>Vragen, fouten in een prijs of een winkel die ontbreekt? Mail ons gerust.</p>
       <p><strong>Volg ons</strong><br>Elke dag de goedkoopste filamenten:<br><a href="https://www.instagram.com/spoelprijs/" rel="noopener" target="_blank">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597152366815" rel="noopener" target="_blank">Facebook</a></p>
-      <p>© <span id="year"></span></p>
+      <p><a href="/privacy/">Privacy</a> · © <span id="year"></span></p>
     </div>
   </div>
 </footer>
@@ -976,7 +990,7 @@ function start(data) {
       }).join("") + '</tbody></table></div>' +
       '<p class="legenda">Levertijd in werkdagen: ' + [["#1f7a3a", "1–2"], ["#4caf50", "3"], ["#e8c21c", "4–5"], ["#ef7d22", "6–12"], ["#d23b2f", "12+"]].map(function (k) { return '<span><i style="background:' + k[0] + '"></i>' + k[1] + '</span>'; }).join("") + ' <span>* = schatting</span></p>' +
       (a.offers.some(function (o) { return o.shop === "amazon"; }) ? '' : '<p class="amzline">' + amazonLink(p) + '</p>') +
-      '<div class="hist" data-hist="' + esc(p.id) + '"></div>';
+      '<div class="hist" data-hist="' + esc(p.id) + '"></div>' + alertBox(p, a);
     return '<article class="row' + (open ? " open" : "") + '" data-id="' + esc(p.id) + '">' +
       '<button type="button" class="head" aria-expanded="' + (open ? "true" : "false") + '">' + spool(p.color) +
       '<div><div class="pname">' + esc(p.brand) + ' ' + esc(p.name) + '<span class="fav' + (FAV[p.id] ? ' aan' : '') + '" role="button" tabindex="0" data-fav="' + esc(p.id) + '" title="' + (FAV[p.id] ? 'Verwijder uit favorieten' : 'Bewaar als favoriet') + '" aria-label="Favoriet">' + (FAV[p.id] ? '♥' : '♡') + '</span>' + (rang === 0 && state.sort === "kg" ? '<span class="rank">#1</span>' : '') + '</div><div class="pmeta">' + meta + '</div></div>' +
@@ -1069,6 +1083,38 @@ function start(data) {
     schrijfUrl();
   }
 
+  // ---- Prijs- en voorraadalert (aanmelding via Brevo-formulier) ----
+  var ALERT_URL = "https://30f173da.sibforms.com/serve/MUIFANqVbvxAY8iFUzZv3-YnItZCHfIc6nwoNsDT_dVA42WYBCgicsbHaeOHxf8k67Bx2KMeKHPIYNUkuk514CS0mx5tmrkF9gEGFkS_WpeX0-KLdE-1JCo8d9Ot7MBMktTulVpt9WANHD5HPHdudfrrKePIJRcd1JRoVI_8xJJm1mCSYzXhiESmsrM_tXgs7JjR0cnrbbz1LjMNMA==";
+  function alertBox(p, a) {
+    var nu = a && a.best ? Math.floor(total(a.best)) : "";
+    return '<form class="alert" data-product="' + esc(p.id) + '" novalidate>' +
+      '<h4>Prijs- of voorraadalert</h4>' +
+      '<p>Mail me als dit filament goedkoper wordt of weer op voorraad is.</p>' +
+      '<div class="arij"><select name="type" aria-label="Soort alert">' +
+        '<option value="prijs">Prijsalert</option><option value="voorraad">Voorraadalert</option><option value="beide">Beide</option></select>' +
+      '<span class="aprijs"><label class="alab">Onder € <input type="number" name="max" min="1" step="0.5" inputmode="decimal" placeholder="' + esc(nu) + '"></label> <span class="alab">per rol, incl. verzending</span></span></div>' +
+      '<div class="arij"><input type="email" name="email" placeholder="je@e-mailadres.nl" autocomplete="email" aria-label="E-mailadres" required>' +
+      '<button type="submit" class="abtn">Zet alert aan</button></div>' +
+      '<p class="klein">We sturen je eerst een bevestigingsmail. Je e-mailadres gebruiken we alleen voor deze alert, je kunt je altijd afmelden. Meer in onze <a href="/privacy/">privacyverklaring</a>.</p>' +
+      '<div class="amsg" role="status" hidden></div></form>';
+  }
+  function alertAanmelden(f) {
+    var type = f.elements.type.value, email = f.elements.email.value.trim(), max = parseFloat(String(f.elements.max.value).replace(",", "."));
+    var msg = f.querySelector(".amsg"), btn = f.querySelector(".abtn");
+    function toon(t, fout) { msg.textContent = t; msg.classList.toggle("fout", !!fout); msg.hidden = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toon("Vul een geldig e-mailadres in.", true);
+    if (type !== "voorraad" && !(max > 0)) return toon("Vul het maximale bedrag in waarvoor je een mail wilt.", true);
+    var fd = new FormData();
+    fd.append("EMAIL", email); fd.append("PRODUCT", f.dataset.product); fd.append("ALERT_TYPE", type);
+    fd.append("MAX_PRIJS", type === "voorraad" ? "0" : String(max)); fd.append("TAAL", "nl");
+    fd.append("email_address_check", ""); fd.append("locale", "nl");
+    btn.disabled = true;
+    fetch(ALERT_URL, { method: "POST", body: fd, mode: "no-cors" }).then(function () {
+      toon("Bijna klaar! Check je mail en klik op de bevestigingslink (kijk ook in je spam).", false);
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "alert/" + type, title: "Alert aangemeld", event: true });
+    }).catch(function () { btn.disabled = false; toon("Aanmelden is niet gelukt. Probeer het later opnieuw.", true); });
+  }
+
   // ---- Prijsgeschiedenis: wordt pas geladen als iemand een filament openklapt ----
   var GESCH = null, gLaden = false, histDagen = 30;
   function vulGeschiedenis() {
@@ -1128,6 +1174,9 @@ function start(data) {
   $("live").querySelector("span").textContent = "Bijgewerkt " + (vandaag ? "vandaag" : upd.toLocaleDateString("nl-NL", { day: "numeric", month: "short" })) + " " + upd.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
   $("demo").hidden = !data.demo;
   $("year").textContent = new Date().getFullYear();
+  $("list").addEventListener("submit", function (e) { var f = e.target.closest && e.target.closest("form.alert"); if (f) { e.preventDefault(); alertAanmelden(f); } });
+  $("list").addEventListener("change", function (e) { var f = e.target.closest && e.target.closest("form.alert"); if (f && e.target.name === "type") f.querySelector(".aprijs").style.display = e.target.value === "voorraad" ? "none" : ""; });
+  $("list").addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("form.alert")) e.stopPropagation(); });
   if (state.bulk) herbereken();
   hero();
   render();
