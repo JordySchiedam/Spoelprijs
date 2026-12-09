@@ -34,6 +34,14 @@ jobs:
           BOL_SITE_ID: ${{ secrets.BOL_SITE_ID }}
         run: python engine/prijzen.py
 
+      # Prijs- en voorraadalerts. Zonder ALERTS_VERSTUUR=1 is het een proefrun: alleen loggen, niets mailen.
+      - name: Alerts versturen
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          ALERTS_VERSTUUR: ${{ vars.ALERTS_VERSTUUR }}
+        run: python engine/alerts.py
+
       - name: Opslaan als er iets veranderd is
         run: |
           git config user.name "spoelprijs-bot"
