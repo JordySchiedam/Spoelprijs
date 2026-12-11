@@ -1,9 +1,12 @@
 name = "spoelprijs-alerts"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+preview_urls = false
 
-# Maak de KV-opslag eenmalig aan met:  npx wrangler kv namespace create ALERTS
-# en plak het getoonde id hieronder.
+[observability]
+enabled = true
+
+# KV-opslag "spoelprijs_alerts" (EU), aangemaakt in het Cloudflare-dashboard.
 [[kv_namespaces]]
 binding = "ALERTS"
-id = "VUL_HIER_HET_KV_ID_IN"
+id = "485322a736d04e2e8c6250d4f0919efd"
