@@ -119,7 +119,7 @@ def brevo(methode, pad, sleutel, body=None):
 
 def contacten_worker(basis, token):
     """Actieve alerts uit de Worker, in dezelfde vorm als een Brevo-contact (plus afmeldlinks)."""
-    req = urllib.request.Request(basis.rstrip("/") + "/list", headers={"Authorization": "Bearer " + token})
+    req = urllib.request.Request(basis.rstrip("/") + "/list", headers={"Authorization": "Bearer " + token, "User-Agent": "Spoelprijs-alerts/1.0 (+https://spoelprijs.nl)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         rijen = json.loads(r.read().decode())
     uit = []
