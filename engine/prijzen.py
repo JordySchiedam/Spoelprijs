@@ -1160,6 +1160,36 @@ def schrijf_geschiedenis(history_pad: Path, uit: Path, nu: datetime, dagen: int 
     return data
 
 
+def bewaar_oude_aanbiedingen(uit_producten: list, vorige: dict, mislukt: set, nu: datetime) -> int:
+    """Als een hele catalogus mislukt (of leeg terugkomt), blijven de aanbiedingen van de vorige run
+    staan (hoogstens MAX_DAGEN_OUD dagen oud, gemarkeerd als "stale"). Zo valt een winkel niet
+    weg door een tijdelijke storing (HTML i.p.v. JSON, 403, time-out). Geeft het aantal terug."""
+    if not mislukt:
+        return 0
+    per_id = {p["id"]: p for p in uit_producten}
+    teller = 0
+    for prod in vorige.get("products", []):
+        for o in prod.get("offers", []):
+            if o.get("shop") not in mislukt or not o.get("checked"):
+                continue
+            try:
+                leeftijd = nu - datetime.fromisoformat(o["checked"])
+            except ValueError:
+                continue
+            if leeftijd > timedelta(days=MAX_DAGEN_OUD):
+                continue
+            doel = per_id.get(prod["id"])
+            if doel is None:
+                doel = {k: v for k, v in prod.items() if k != "offers"} | {"offers": []}
+                uit_producten.append(doel)
+                per_id[prod["id"]] = doel
+            if any(x.get("shop") == o["shop"] for x in doel["offers"]):
+                continue
+            doel["offers"].append({**o, "stale": True})
+            teller += 1
+    return teller
+
+
 def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Path | None,
           droog: bool = False, ophaler: Ophaler | None = None, nu: datetime | None = None) -> dict:
     winkels = laad_json(winkels_pad)
@@ -1204,11 +1234,15 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
 
     with ThreadPoolExecutor(max_workers=max(1, min(8, len(catalogi)))) as pool:
         resultaten = list(pool.map(_lees, catalogi))  # map houdt de volgorde van winkels.json aan
+    mislukte_catalogi: set[str] = set()
     for sleutel, res, fout in resultaten:
         if fout is not None:
             rapport["feeds"][sleutel] = f"mislukt: {fout}"
+            mislukte_catalogi.add(sleutel)
         else:
             feeds[sleutel], rapport["feeds"][sleutel] = res
+            if not feeds[sleutel]:  # leeg terug: behandelen als storing
+                mislukte_catalogi.add(sleutel)
 
     for prod in producten:
         prod["brand"] = merk_canon(prod.get("brand", ""))
@@ -1302,6 +1336,10 @@ def draai(winkels_pad: Path, producten_pad: Path, uit_pad: Path, history_pad: Pa
             if k in prod
         } | {"offers": aanbiedingen})
 
+    behouden = bewaar_oude_aanbiedingen(uit_producten, vorige, mislukte_catalogi, nu)
+    if behouden:
+        rapport["oud"] += behouden
+        rapport["mislukt"].append(f"catalogus mislukt voor {', '.join(sorted(mislukte_catalogi))}: {behouden} oude aanbiedingen behouden (max {MAX_DAGEN_OUD} dagen)")
     uitvoer = {
         "updated": nu_iso,
         "demo": False,

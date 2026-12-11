@@ -611,3 +611,34 @@ class TestBolTitels(unittest.TestCase):
     def test_refill_tussen_haakjes_blijft_zichtbaar(self):
         p = pz.herken_filament("Polymaker PolyTerra PLA (Refill 1kg / 1.75mm) Charcoal Black", "filament")
         self.assertIn("Refill", p["name"])
+
+
+class TestBewaarOudeAanbiedingen(unittest.TestCase):
+    def _vorige(self, checked):
+        return {"products": [{"id": "a", "name": "A", "offers": [
+            {"shop": "kapot", "price": 20.0, "stock": True, "url": "u", "checked": checked},
+            {"shop": "heel", "price": 19.0, "stock": True, "url": "u2", "checked": checked}]}]}
+
+    def test_behoudt_recente_aanbieding_van_mislukte_winkel(self):
+        nu = datetime(2026, 12, 11, 12, 0, tzinfo=pz.TZ)
+        uit = [{"id": "a", "name": "A", "offers": [{"shop": "heel", "price": 18.0}]}]
+        n = pz.bewaar_oude_aanbiedingen(uit, self._vorige("2026-12-10T05:00:00+01:00"), {"kapot"}, nu)
+        self.assertEqual(n, 1)
+        shops = {o["shop"]: o for o in uit[0]["offers"]}
+        self.assertTrue(shops["kapot"]["stale"])
+        self.assertEqual(shops["heel"]["price"], 18.0)
+
+    def test_te_oud_wordt_niet_behouden(self):
+        nu = datetime(2026, 12, 11, 12, 0, tzinfo=pz.TZ)
+        uit = [{"id": "a", "name": "A", "offers": []}]
+        n = pz.bewaar_oude_aanbiedingen(uit, self._vorige("2026-12-01T05:00:00+01:00"), {"kapot"}, nu)
+        self.assertEqual(n, 0)
+        self.assertEqual(uit[0]["offers"], [])
+
+    def test_voegt_ontbrekend_product_toe(self):
+        nu = datetime(2026, 12, 11, 12, 0, tzinfo=pz.TZ)
+        uit = []
+        n = pz.bewaar_oude_aanbiedingen(uit, self._vorige("2026-12-11T04:00:00+01:00"), {"kapot"}, nu)
+        self.assertEqual(n, 1)
+        self.assertEqual(uit[0]["id"], "a")
+        self.assertEqual([o["shop"] for o in uit[0]["offers"]], ["kapot"])
