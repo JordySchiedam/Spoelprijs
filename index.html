@@ -1087,7 +1087,7 @@ function start(data) {
   }
 
   // ---- Prijs- en voorraadalert (aanmelding via Brevo-formulier) ----
-  var ALERT_API = ""; // URL van de Cloudflare Worker (cloudflare/README.md); leeg = oude Brevo-formulierroute
+  var ALERT_API = "https://spoelprijs-alerts.theitassistant-info.workers.dev"; // URL van de Cloudflare Worker (cloudflare/README.md); leeg = oude Brevo-formulierroute
   var ALERT_URL = "https://30f173da.sibforms.com/serve/MUIFANqVbvxAY8iFUzZv3-YnItZCHfIc6nwoNsDT_dVA42WYBCgicsbHaeOHxf8k67Bx2KMeKHPIYNUkuk514CS0mx5tmrkF9gEGFkS_WpeX0-KLdE-1JCo8d9Ot7MBMktTulVpt9WANHD5HPHdudfrrKePIJRcd1JRoVI_8xJJm1mCSYzXhiESmsrM_tXgs7JjR0cnrbbz1LjMNMA==";
   function alertBox(p, a) {
     var nu = a && a.best ? Math.floor(total(a.best)) : "";
