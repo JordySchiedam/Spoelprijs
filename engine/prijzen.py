@@ -302,7 +302,7 @@ def _gewicht_gram(tekst: str) -> int | None:
         return None
     w, eenheid = treffers[-1]
     g = float(w) * 1000 if eenheid == "kg" else float(w)
-    return int(round(g)) if 100 <= g <= 10000 else None
+    return int(round(g)) if 100 <= g <= 25000 else None
 
 
 def _rollen(titel: str, gewicht: int) -> tuple[int, int]:
