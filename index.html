@@ -1087,6 +1087,7 @@ function start(data) {
   }
 
   // ---- Prijs- en voorraadalert (aanmelding via Brevo-formulier) ----
+  var ALERT_API = ""; // URL van de Cloudflare Worker (cloudflare/README.md); leeg = oude Brevo-formulierroute
   var ALERT_URL = "https://30f173da.sibforms.com/serve/MUIFANqVbvxAY8iFUzZv3-YnItZCHfIc6nwoNsDT_dVA42WYBCgicsbHaeOHxf8k67Bx2KMeKHPIYNUkuk514CS0mx5tmrkF9gEGFkS_WpeX0-KLdE-1JCo8d9Ot7MBMktTulVpt9WANHD5HPHdudfrrKePIJRcd1JRoVI_8xJJm1mCSYzXhiESmsrM_tXgs7JjR0cnrbbz1LjMNMA==";
   function alertBox(p, a) {
     var nu = a && a.best ? Math.floor(total(a.best)) : "";
@@ -1112,7 +1113,12 @@ function start(data) {
     fd.append("MAX_PRIJS", type === "voorraad" ? "0" : String(max)); fd.append("TAAL", "nl");
     fd.append("email_address_check", ""); fd.append("locale", "nl");
     btn.disabled = true;
-    fetch(ALERT_URL, { method: "POST", body: fd, mode: "no-cors" }).then(function () {
+    var verstuur = ALERT_API
+      ? fetch(ALERT_API.replace(/\/$/, "") + "/subscribe", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: email, product: f.dataset.product, type: type, max: type === "voorraad" ? 0 : max, taal: "nl" }) })
+          .then(function (r) { if (!r.ok) throw new Error("alert " + r.status); })
+      : fetch(ALERT_URL, { method: "POST", body: fd, mode: "no-cors" });
+    verstuur.then(function () {
       toon("Bijna klaar! Check je mail en klik op de bevestigingslink (kijk ook in je spam).", false);
       if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "alert/" + type, title: "Alert aangemeld", event: true });
     }).catch(function () { btn.disabled = false; toon("Aanmelden is niet gelukt. Probeer het later opnieuw.", true); });

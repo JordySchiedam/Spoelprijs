@@ -7,6 +7,10 @@ vergelijkt ze met data.json en mailt wie een melding verdient. Geheugen staat in
 Standaard een proefrun: er wordt niets verstuurd en niets opgeslagen. Echt versturen kan alleen
 met ALERTS_VERSTUUR=1 (en BREVO_API_KEY).
 
+Bron van de aanmeldingen: staat ALERTS_API_URL + ALERTS_READ_TOKEN in de omgeving, dan komen ze uit de
+Cloudflare Worker (cloudflare/worker.js): meerdere alerts per adres en echte afmeldlinks. Anders (oude route)
+uit Brevo-lijst 3, met één alert per adres en afmelden via mail.
+
 Een contact in Brevo heeft attributen PRODUCT (product-id), ALERT_TYPE (prijs/voorraad/beide),
 MAX_PRIJS (per rol, incl. verzending) en TAAL (nl/en). Let op: een e-mailadres heeft maar één
 set attributen, dus één alert per adres (de laatste aanmelding wint).
@@ -87,6 +91,11 @@ def mail(contact, product, winkels, beste, soort, maximum):
         knop, na = "View on Spoelprijs", "Price and stock may have changed since. The shop's own page is leading."
         af = "No more alerts? Email info@spoelprijs.nl with 'unsubscribe' and we will remove you right away."
         hoi = "Hi,"
+    afmeld = contact.get("afmeld")
+    if afmeld:
+        alle = contact.get("afmeld_alle")
+        af = (f'<a href="{afmeld}" style="color:#5f6a72">{"Deze alert uitzetten" if taal == "nl" else "Turn off this alert"}</a>'
+              + (f' · <a href="{alle}" style="color:#5f6a72">{"Alle alerts uitzetten" if taal == "nl" else "Turn off all alerts"}</a>' if alle else ""))
     html = (f'<div style="font-family:Arial,Helvetica,sans-serif;color:#12161a;max-width:560px;font-size:16px;line-height:1.5">'
             f'<p style="font-size:20px;font-weight:bold">Spoelprijs</p><p>{hoi}</p><p>{regel}</p>'
             f'<p><a href="{link}" style="display:inline-block;background:#ec5f1a;color:#fff;text-decoration:none;'
@@ -96,7 +105,8 @@ def mail(contact, product, winkels, beste, soort, maximum):
             f'Spoelprijs, The IT Assistant, KvK 78095131 · <a href="{SITE}/privacy/" style="color:#5f6a72">Privacy</a></p></div>')
     return {"sender": AFZENDER, "to": [{"email": contact["email"]}], "subject": onderwerp, "htmlContent": html,
             "replyTo": {"email": "info@spoelprijs.nl"}, "tags": ["alert", soort],
-            "headers": {"List-Unsubscribe": "<mailto:info@spoelprijs.nl?subject=afmelden>"}}
+            "headers": ({"List-Unsubscribe": f"<{afmeld}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"} if afmeld
+                        else {"List-Unsubscribe": "<mailto:info@spoelprijs.nl?subject=afmelden>"})}
 
 
 def brevo(methode, pad, sleutel, body=None):
@@ -105,6 +115,20 @@ def brevo(methode, pad, sleutel, body=None):
     with urllib.request.urlopen(req, timeout=30) as r:
         tekst = r.read().decode()
         return json.loads(tekst) if tekst else {}
+
+
+def contacten_worker(basis, token):
+    """Actieve alerts uit de Worker, in dezelfde vorm als een Brevo-contact (plus afmeldlinks)."""
+    req = urllib.request.Request(basis.rstrip("/") + "/list", headers={"Authorization": "Bearer " + token})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        rijen = json.loads(r.read().decode())
+    uit = []
+    for a in rijen:
+        uit.append({"email": a["email"], "id": a["id"],
+                    "attributes": {"PRODUCT": a["product"], "ALERT_TYPE": a["type"], "MAX_PRIJS": str(a.get("max") or 0), "TAAL": a.get("taal", "nl")},
+                    "afmeld": f"{basis.rstrip('/')}/unsubscribe?t={a['id']}",
+                    "afmeld_alle": f"{basis.rstrip('/')}/unsubscribe-all?e={urllib.parse.quote(a['email'])}&s={a['alle']}"})
+    return uit
 
 
 def contacten(sleutel):
@@ -133,7 +157,8 @@ def main():
     verzonden = staat.get("verzonden", {})
     voorraad_nu = {}
     verstuurd = 0
-    lijst = contacten(sleutel)
+    api, token = os.environ.get("ALERTS_API_URL", ""), os.environ.get("ALERTS_READ_TOKEN", "")
+    lijst = contacten_worker(api, token) if api and token else contacten(sleutel)
     print(f"{len(lijst)} actieve alerts, modus: {'ECHT' if echt else 'PROEF'}")
     for c in lijst:
         attr = c.get("attributes") or {}

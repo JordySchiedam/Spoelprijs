@@ -39,5 +39,22 @@ class AlertTests(unittest.TestCase):
         self.assertIn("utm_campaign=alert_prijs", m["htmlContent"])
 
 
+class WorkerContactTests(unittest.TestCase):
+    def test_afmeldlinks_in_mail_en_headers(self):
+        c = contact("prijs")
+        c["afmeld"] = "https://w.example/unsubscribe?t=abc"
+        c["afmeld_alle"] = "https://w.example/unsubscribe-all?e=t%40x.nl&s=zz"
+        m = alerts.mail(c, P, SHOPS, (18.0, P["offers"][1]), "prijs", 20)
+        self.assertIn("unsubscribe?t=abc", m["htmlContent"])
+        self.assertIn("unsubscribe-all", m["htmlContent"])
+        self.assertEqual(m["headers"]["List-Unsubscribe"], "<https://w.example/unsubscribe?t=abc>")
+        self.assertEqual(m["headers"]["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
+
+    def test_zonder_worker_blijft_mailto(self):
+        m = alerts.mail(contact("prijs"), P, SHOPS, (18.0, P["offers"][1]), "prijs", 20)
+        self.assertIn("mailto:", m["headers"]["List-Unsubscribe"])
+        self.assertNotIn("List-Unsubscribe-Post", m["headers"])
+
+
 if __name__ == "__main__":
     unittest.main()

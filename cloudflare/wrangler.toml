@@ -1,0 +1,9 @@
+name = "spoelprijs-alerts"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Maak de KV-opslag eenmalig aan met:  npx wrangler kv namespace create ALERTS
+# en plak het getoonde id hieronder.
+[[kv_namespaces]]
+binding = "ALERTS"
+id = "VUL_HIER_HET_KV_ID_IN"

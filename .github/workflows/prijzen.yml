@@ -45,6 +45,8 @@ jobs:
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           ALERTS_VERSTUUR: ${{ vars.ALERTS_VERSTUUR }}
+          ALERTS_API_URL: ${{ vars.ALERTS_API_URL }}
+          ALERTS_READ_TOKEN: ${{ secrets.ALERTS_READ_TOKEN }}
         run: python engine/alerts.py
 
       - name: Opslaan als er iets veranderd is
