@@ -851,8 +851,9 @@
     "land": "EU",
     "verzending": 5.99,
     "gratis_vanaf": null,
-    "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|sample|dryer|printer|resin|nozzle|feeder|box",
-    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026)."
+    "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|sample|dryer|printer|resin|nozzle|feeder|box|\\bUS\\b|\\bUK\\b|pre-?sale|TO (US|UK) ?Only",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 90
   },
   "recyclingfabrik": {
     "levertijd": {
@@ -875,8 +876,9 @@
     "land": "DE",
     "verzending": 5.9,
     "gratis_vanaf": null,
-    "titel_uitsluiten": "super pack|\\bpack\\b|bundle|sample|probe|dryer|spool holder|filament ?box",
-    "_opmerking": "Officiële Recycling Fabrik-webshop (Shopify, EUR, Duitsland). Verzendkosten niet gecontroleerd: €5,90 is een schatting (12 dec 2026)."
+    "titel_uitsluiten": "super pack|\\bpack\\b|bundle|sample|probe|dryer|spool holder|filament ?box|mix|\\d ?\\+ ?\\d|hueforge|überraschung|paket|set\\b",
+    "_opmerking": "Officiële Recycling Fabrik-webshop (Shopify, EUR, Duitsland). Verzendkosten niet gecontroleerd: €5,90 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 80
   },
   "dasfilament": {
     "levertijd": {
