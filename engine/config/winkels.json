@@ -726,27 +726,30 @@
     "land": "AT"
   },
   "fillamentum": {
-    "naam": "Fillamentum",
     "levertijd": {
       "dagen": [
-        2,
-        4
+        3,
+        6
       ],
-      "bron": "winkel"
+      "bron": "schatting"
     },
     "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Fillamentum",
     "methode": "shopify",
     "url": "https://shop.fillamentum.com",
-    "affiliate": false,
     "merk": "Fillamentum",
-    "categorie_extra": "filament",
-    "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|\\d\\s*x\\s*\\d|mix ?& ?match|sample|proef|collection|box",
-    "auto_catalogus": true,
-    "max_paginas": 5,
-    "verzending": 9.9,
+    "collectie": "3d-print-materials",
+    "land": "CZ",
+    "verzending": 9.0,
     "gratis_vanaf": null,
-    "_opmerking": "Officiële Fillamentum-webshop (Tsjechië), Shopify, EUR. Verzendkosten naar NL zijn een schatting; controleren bij een bestelling.",
-    "land": "CZ"
+    "titel_uitsluiten": "sample|swatch|merch|pellet|nozzle|dryer|spare|bundle|\\bpack\\b|gift|voucher|hotend|tool|sticker|shirt|bag",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 90
   },
   "nozzlelab": {
     "naam": "NozzleLab",
