@@ -1006,5 +1006,34 @@
     "titel_uitsluiten": "sample|proef|bundle|pakket|\\bpack\\b|cadeau|dryer|droger|nozzle|printer|resin|hars|spuithouder|houder",
     "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
     "max_prijs_per_kg": 120
+  },
+  "qidi": {
+    "levertijd": {
+      "dagen": [
+        7,
+        14
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": true,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "QIDI Tech",
+    "methode": "shopify",
+    "url": "https://qidi3d.com",
+    "merk": "QIDI",
+    "collectie": "qidi-3d-printer-filament",
+    "land": "EU",
+    "verzending": 7.0,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "trial|sample|bundle|\\bpack\\b|\\bset\\b|sensor|dryer|nozzle|plate|printer|box|\\bUS\\b",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 150,
+    "variant_uitsluiten": "\\bUS\\b|\\bUK\\b|pre-?sale",
+    "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=33397&awinaffid=3163478&ued={url}",
+    "_affiliate_opmerking": "Awin Qidi Tech (33397), geaccepteerd 12 dec 2026; deeplink naar qidi3d.com getest (tracking aw/3163478). Levering/verzending geschat (verzending vanuit China-magazijn)."
   }
 }
