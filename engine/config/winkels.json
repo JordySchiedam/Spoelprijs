@@ -980,8 +980,9 @@
     "land": "DE",
     "verzending": 5.9,
     "gratis_vanaf": null,
-    "titel_uitsluiten": "sample|probe|muster|bundle|\\bpack\\b|set\\b|resin|dryer|nozzle|düse|\\b50 ?g\\b|gutschein",
-    "_opmerking": "Filamentworld (WooCommerce Store API, EUR, Duitsland); verzending geschat"
+    "titel_uitsluiten": "sample|probe|muster|bundle|\\bpack\\b|set\\b|resin|dryer|nozzle|düse|\\b50 ?g\\b|gutschein|paket|komplett|starter",
+    "_opmerking": "Filamentworld (WooCommerce Store API, EUR, Duitsland); verzending geschat",
+    "max_prijs_per_kg": 150
   },
   "filamentor": {
     "levertijd": {
