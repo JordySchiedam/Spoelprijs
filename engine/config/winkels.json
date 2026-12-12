@@ -1,7 +1,13 @@
 {
   "amazon": {
     "naam": "Amazon.nl",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "handmatig",
     "affiliate": true,
     "affiliate_sjabloon": "{url_raw}?tag={tag}",
@@ -22,7 +28,13 @@
   },
   "3djake": {
     "naam": "3DJake",
-    "levertijd": {"dagen": [2, 3], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        2,
+        3
+      ],
+      "bron": "winkel"
+    },
     "type": "html",
     "affiliate": false,
     "verzending": 6.9,
@@ -95,7 +107,13 @@
   },
   "123-3d": {
     "naam": "123-3D",
-    "levertijd": {"dagen": [1, 1], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        1,
+        1
+      ],
+      "bron": "winkel"
+    },
     "type": "html",
     "affiliate": false,
     "verzending": 5.95,
@@ -153,7 +171,13 @@
   },
   "3dfilamentshop": {
     "naam": "3D Filamentshop",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -174,7 +198,13 @@
   },
   "tm3d": {
     "naam": "TM3D",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -194,7 +224,13 @@
   },
   "filamentz": {
     "naam": "Filamentz",
-    "levertijd": {"dagen": [1, 2], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -213,7 +249,13 @@
   },
   "discountoffice": {
     "naam": "DiscountOffice",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "categorie",
     "affiliate": false,
@@ -232,7 +274,13 @@
   },
   "bambulab-eu": {
     "naam": "Bambu Lab EU",
-    "levertijd": {"dagen": [3, 10], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        3,
+        10
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -243,10 +291,24 @@
     "bulk": {
       "label": "4+ rollen vanaf € 15,99",
       "pagina": "https://eu.store.bambulab.com/pages/bambu-filament",
-      "los": {"spoel": 25.99, "refill": 22.99},
+      "los": {
+        "spoel": 25.99,
+        "refill": 22.99
+      },
       "gecontroleerd": "2026-12-08",
-      "producten": "^((pla basic|pla matte|petg hf|petg translucent|abs)( refill)?|pla silk\\+)( [\u2013-] |$)",
-      "staffel": [{"vanaf": 4, "spoel": 18.99, "refill": 15.99}, {"vanaf": 6, "spoel": 16.99, "refill": 13.99}]
+      "producten": "^((pla basic|pla matte|petg hf|petg translucent|abs)( refill)?|pla silk\\+)( [–-] |$)",
+      "staffel": [
+        {
+          "vanaf": 4,
+          "spoel": 18.99,
+          "refill": 15.99
+        },
+        {
+          "vanaf": 6,
+          "spoel": 16.99,
+          "refill": 13.99
+        }
+      ]
     },
     "merk": "Bambu Lab",
     "categorie_extra": "filament",
@@ -258,7 +320,13 @@
   },
   "snapmaker-eu": {
     "naam": "Snapmaker EU",
-    "levertijd": {"dagen": [3, 9], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        3,
+        9
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "affiliate": false,
@@ -267,9 +335,26 @@
     "bulk": {
       "label": "2+ rollen 20%, 4+ 30%, 6+ 35%, 10+ 43% korting",
       "pagina": "https://eu.snapmaker.com/collections/filament-bulk-sale",
-      "producten": "^(snapspeed pla|matte pla|silk pla|silk dual-color pla|petg hf|petg translucent|petg-cf|pla-cf|pla translucent|pla glow|pla rainbow|wood pla|abs|asa|tpu 90a|tpu 95a hf|peba[^\u2013-]*|support for pla)( [\u2013-] |$)",
+      "producten": "^(snapspeed pla|matte pla|silk pla|silk dual-color pla|petg hf|petg translucent|petg-cf|pla-cf|pla translucent|pla glow|pla rainbow|wood pla|abs|asa|tpu 90a|tpu 95a hf|peba[^–-]*|support for pla)( [–-] |$)",
       "gecontroleerd": "2026-12-07",
-      "staffel": [{"vanaf": 2, "korting": 20}, {"vanaf": 4, "korting": 30}, {"vanaf": 6, "korting": 35}, {"vanaf": 10, "korting": 43}]
+      "staffel": [
+        {
+          "vanaf": 2,
+          "korting": 20
+        },
+        {
+          "vanaf": 4,
+          "korting": 30
+        },
+        {
+          "vanaf": 6,
+          "korting": 35
+        },
+        {
+          "vanaf": 10,
+          "korting": 43
+        }
+      ]
     },
     "merk": "Snapmaker",
     "auto_catalogus": true,
@@ -280,7 +365,13 @@
   },
   "creality-eu": {
     "naam": "Creality EU",
-    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        7
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": true,
@@ -299,7 +390,13 @@
   },
   "bol": {
     "naam": "bol",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "bol",
     "max_prijs_per_kg": 120,
@@ -335,7 +432,13 @@
   },
   "coolblue": {
     "naam": "Coolblue",
-    "levertijd": {"dagen": [1, 1], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        1
+      ],
+      "bron": "schatting"
+    },
     "type": "feed",
     "affiliate": true,
     "feed_env": "AWIN_COOLBLUE_FEED_URL",
@@ -370,7 +473,13 @@
   },
   "esun-eu": {
     "naam": "eSUN",
-    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        7
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "magento",
@@ -392,7 +501,13 @@
   },
   "flashforge-eu": {
     "naam": "Flashforge EU",
-    "levertijd": {"dagen": [5, 7], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        5,
+        7
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.flashforge.com",
@@ -411,7 +526,13 @@
   },
   "elegoo-eu": {
     "naam": "Elegoo EU",
-    "levertijd": {"dagen": [3, 7], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        3,
+        7
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.elegoo.com",
@@ -429,7 +550,13 @@
   },
   "anycubic-eu": {
     "naam": "Anycubic EU",
-    "levertijd": {"dagen": [3, 7], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        7
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://eu.anycubic3d.com",
@@ -448,7 +575,13 @@
   },
   "polymaker-eu": {
     "naam": "Polymaker EU",
-    "levertijd": {"dagen": [2, 3], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        2,
+        3
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.polymaker.com/en-eu",
@@ -465,7 +598,13 @@
   },
   "colorfabb": {
     "naam": "colorFabb",
-    "levertijd": {"dagen": [1, 2], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "magento",
@@ -490,7 +629,13 @@
   },
   "fiberlogy": {
     "naam": "Fiberlogy",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        5
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "pagina_type": "woocommerce",
@@ -509,7 +654,13 @@
   },
   "spectrum": {
     "naam": "Spectrum Filaments",
-    "levertijd": {"dagen": [3, 9], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        3,
+        9
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -528,7 +679,13 @@
   },
   "rosa3d": {
     "naam": "Rosa3D",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        5
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -547,7 +704,13 @@
   },
   "extrudr": {
     "naam": "Extrudr",
-    "levertijd": {"dagen": [3, 5], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        3,
+        5
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "sitemap",
     "affiliate": false,
@@ -564,7 +727,13 @@
   },
   "fillamentum": {
     "naam": "Fillamentum",
-    "levertijd": {"dagen": [2, 4], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        2,
+        4
+      ],
+      "bron": "winkel"
+    },
     "type": "catalogus",
     "methode": "shopify",
     "url": "https://shop.fillamentum.com",
@@ -581,7 +750,13 @@
   },
   "nozzlelab": {
     "naam": "NozzleLab",
-    "levertijd": {"dagen": [1, 2], "bron": "schatting"},
+    "levertijd": {
+      "dagen": [
+        1,
+        2
+      ],
+      "bron": "schatting"
+    },
     "type": "catalogus",
     "methode": "woo_store",
     "affiliate": false,
@@ -603,7 +778,13 @@
   },
   "joybuy": {
     "naam": "Joybuy",
-    "levertijd": {"dagen": [2, 4], "bron": "winkel"},
+    "levertijd": {
+      "dagen": [
+        2,
+        4
+      ],
+      "bron": "winkel"
+    },
     "type": "feed",
     "affiliate": true,
     "feed_env": "AWIN_JOYBUY_FEED_URL",
@@ -626,7 +807,13 @@
       "label": "8 bestellen, 6 betalen (25% korting)",
       "pagina": "https://www.awin1.com/cread.php?awinmid=123930&awinaffid=3163478&ued=https%3A%2F%2Fwww.joybuy.nl%2Fs-for-addon%3Ftype%3D0%26promotionId%3D80012873948%26skuId%3D10323368",
       "gecontroleerd": "2026-12-08",
-      "staffel": [{"vanaf": 8, "korting": 25, "naam": "8 voor 6"}]
+      "staffel": [
+        {
+          "vanaf": 8,
+          "korting": 25,
+          "naam": "8 voor 6"
+        }
+      ]
     },
     "verzending": 3.99,
     "gratis_vanaf": 29,
@@ -641,5 +828,78 @@
       "bron": "Joybuy Benelux verzendbeleid: € 3,99, gratis vanaf € 29 (beleid geldt voor de Benelux)",
       "zeker": false
     }
+  },
+  "eryone": {
+    "levertijd": {
+      "dagen": [
+        3,
+        6
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Eryone",
+    "methode": "shopify",
+    "url": "https://eryone3d.com",
+    "merk": "Eryone",
+    "collectie": "filament",
+    "land": "EU",
+    "verzending": 5.99,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|sample|dryer|printer|resin|nozzle|feeder|box",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026)."
+  },
+  "recyclingfabrik": {
+    "levertijd": {
+      "dagen": [
+        3,
+        6
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Recycling Fabrik",
+    "methode": "shopify",
+    "url": "https://www.recyclingfabrik.com",
+    "merk": "Recycling Fabrik",
+    "land": "DE",
+    "verzending": 5.9,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "super pack|\\bpack\\b|bundle|sample|probe|dryer|spool holder|filament ?box",
+    "_opmerking": "Officiële Recycling Fabrik-webshop (Shopify, EUR, Duitsland). Verzendkosten niet gecontroleerd: €5,90 is een schatting (12 dec 2026)."
+  },
+  "dasfilament": {
+    "levertijd": {
+      "dagen": [
+        3,
+        6
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Das Filament",
+    "methode": "woo_store",
+    "url": "https://dasfilament.de",
+    "merk": "Das Filament",
+    "land": "DE",
+    "verzending": 5.9,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "sample|bundle|\\bpack\\b|resin|dryer|nozzle|\\b50 ?g\\b",
+    "_opmerking": "Officiële Das Filament-webshop (WooCommerce Store API, EUR, Duitsland). Verzendkosten niet gecontroleerd: €5,90 is een schatting (12 dec 2026)."
   }
 }
