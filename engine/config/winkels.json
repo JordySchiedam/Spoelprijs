@@ -904,5 +904,57 @@
     "gratis_vanaf": null,
     "titel_uitsluiten": "sample|bundle|\\bpack\\b|resin|dryer|nozzle|\\b50 ?g\\b",
     "_opmerking": "Officiële Das Filament-webshop (WooCommerce Store API, EUR, Duitsland). Verzendkosten niet gecontroleerd: €5,90 is een schatting (12 dec 2026)."
+  },
+  "material4print": {
+    "levertijd": {
+      "dagen": [
+        3,
+        6
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Material4Print",
+    "methode": "shopify",
+    "url": "https://www.material4print.de",
+    "merk": "Material4Print",
+    "collectie": "filament",
+    "land": "DE",
+    "verzending": 4.9,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "sample|probe|bundle|\\bpack\\b|dryer|nozzle|düse|spule|kleber|klebestift|silica|überraschung",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 90,
+    "variant_uitsluiten": "2[.,]85"
+  },
+  "filament-unger": {
+    "levertijd": {
+      "dagen": [
+        3,
+        6
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "affiliate": false,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "standaard_gewicht": 1000,
+    "max_paginas": 12,
+    "naam": "Filament Unger",
+    "methode": "shopify",
+    "url": "https://www.filament-unger.de",
+    "merk": "Filament Unger",
+    "land": "DE",
+    "verzending": 5.9,
+    "gratis_vanaf": null,
+    "titel_uitsluiten": "sample|probe|paket|pack|bundle|gutschein|ruthex|dryer|nozzle|düse|spule|b-ware|sparpaket|swapmod|magnet",
+    "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
+    "max_prijs_per_kg": 90
   }
 }
