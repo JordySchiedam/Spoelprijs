@@ -5,8 +5,8 @@
   <url><loc>https://spoelprijs.nl/filament/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/filament/mat/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/filament/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/filament/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/filament/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/filament/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/filament/pa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/filament/pc/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/polymaker/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -57,7 +57,6 @@
   <url><loc>https://spoelprijs.nl/merk/bambu-lab/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/bambu-lab/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/bambu-lab/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/bambu-lab/pa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/rosa3d/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/rosa3d/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/rosa3d/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -75,6 +74,13 @@
   <url><loc>https://spoelprijs.nl/merk/spectrum/pc/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/spectrum/pa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/spectrum/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/material4print/pa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/extrudr/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/extrudr/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/extrudr/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -86,6 +92,16 @@
   <url><loc>https://spoelprijs.nl/merk/flashforge/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/flashforge/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/flashforge/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/filament-unger/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/filament-unger/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/filament-unger/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/filament-unger/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/overig/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/snapmaker/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/snapmaker/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/snapmaker/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -94,12 +110,6 @@
   <url><loc>https://spoelprijs.nl/merk/das-filament/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/das-filament/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/das-filament/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/overig/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/tm3d/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/tm3d/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/tm3d/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -115,16 +125,18 @@
   <url><loc>https://spoelprijs.nl/merk/fill-3d/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/fill-3d/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/fill-3d/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/kexcelled/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/kexcelled/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/winkle/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/winkle/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/winkle/asa/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/kexcelled/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/kexcelled/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/formfutura/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/formfutura/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/formfutura/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/real/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/real/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/flexibel/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/flexibel/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/renkforce/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/renkforce/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/renkforce/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -133,14 +145,12 @@
   <url><loc>https://spoelprijs.nl/merk/maertz/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/maertz/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/maertz/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/geeetech/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/geeetech/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/geeetech/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/flexibel/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://spoelprijs.nl/merk/flexibel/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/verbatim/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/verbatim/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/verbatim/abs/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/geeetech/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/geeetech/tpu/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/geeetech/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/123-3d/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/123-3d/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/123-3d/petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
@@ -156,6 +166,7 @@
   <url><loc>https://spoelprijs.nl/merk/valedelucs/pla/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/3djake/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merk/kingroon/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://spoelprijs.nl/merk/solidchoice/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/merken/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/gids/pla-of-petg/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://spoelprijs.nl/gids/filament-voor-gridfinity/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq></url>
