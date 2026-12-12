@@ -1,0 +1,266 @@
+{
+ "datum": "2026-12-12",
+ "carrousel": [
+  "top5-0-overzicht.png",
+  "top5-pla.png",
+  "top5-petg.png",
+  "top5-abs.png",
+  "top5-asa.png",
+  "top5-tpu.png"
+ ],
+ "top5": {
+  "PLA": [
+   {
+    "merk": "Elegoo",
+    "naam": "PLA",
+    "kleuren": 7,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 12.15
+   },
+   {
+    "merk": "Rosa3D",
+    "naam": "R-PLA",
+    "kleuren": 1,
+    "gram": 3000,
+    "winkel": "Rosa3D",
+    "per_kg": 12.26
+   },
+   {
+    "merk": "Creality",
+    "naam": "PLA+",
+    "kleuren": 9,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.88
+   },
+   {
+    "merk": "eSUN",
+    "naam": "PLA-Basic",
+    "kleuren": 29,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.98
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "PLA Basic",
+    "kleuren": 30,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.98
+   }
+  ],
+  "PETG": [
+   {
+    "merk": "Elegoo",
+    "naam": "PETG",
+    "kleuren": 2,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 10.33
+   },
+   {
+    "merk": "eSUN",
+    "naam": "PETG-Basic",
+    "kleuren": 15,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 10.98
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "PETG",
+    "kleuren": 21,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.98
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "Rapid PETG",
+    "kleuren": 1,
+    "gram": 3000,
+    "winkel": "Elegoo EU",
+    "per_kg": 13.66
+   },
+   {
+    "merk": "eSUN",
+    "naam": "PETG",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "NozzleLab",
+    "per_kg": 14.0
+   }
+  ],
+  "ABS": [
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "DiscountOffice",
+    "per_kg": 12.91
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "PolyLite ABS",
+    "kleuren": 3,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 16.66
+   },
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 15,
+    "gram": 1000,
+    "winkel": "DiscountOffice",
+    "per_kg": 17.69
+   },
+   {
+    "merk": "Flashforge",
+    "naam": "ABS",
+    "kleuren": 12,
+    "gram": 1000,
+    "winkel": "DiscountOffice",
+    "per_kg": 19.76
+   },
+   {
+    "merk": "eSUN",
+    "naam": "ABS+HS",
+    "kleuren": 10,
+    "gram": 1000,
+    "winkel": "eSUN",
+    "per_kg": 19.98
+   }
+  ],
+  "ASA": [
+   {
+    "merk": "Rosa3D",
+    "naam": "ASA-X",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "Rosa3D",
+    "per_kg": 14.48
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "ASA",
+    "kleuren": 6,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 21.66
+   },
+   {
+    "merk": "Rosa3D",
+    "naam": "ASA MIX Kolor",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Rosa3D",
+    "per_kg": 22.17
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "ASA PolyLite",
+    "kleuren": 1,
+    "gram": 3000,
+    "winkel": "DiscountOffice",
+    "per_kg": 22.49
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "ASA",
+    "kleuren": 6,
+    "gram": 1000,
+    "winkel": "Elegoo EU",
+    "per_kg": 22.98
+   }
+  ],
+  "TPU": [
+   {
+    "merk": "Elegoo",
+    "naam": "TPU 95A",
+    "kleuren": 8,
+    "gram": 1000,
+    "winkel": "Elegoo EU",
+    "per_kg": 23.98
+   },
+   {
+    "merk": "Eryone",
+    "naam": "TPU - ±0.03mm ( & ) EU (TO EU Only)",
+    "kleuren": 3,
+    "gram": 1000,
+    "winkel": "Eryone",
+    "per_kg": 25.98
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "TPU",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "bol",
+    "per_kg": 25.99
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "TPU (Milky )",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "bol",
+    "per_kg": 25.99
+   },
+   {
+    "merk": "Kingroon",
+    "naam": "TPU – Flexibel – Hoge Elasticiteit & Sterk – AMS Compatibel",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "bol",
+    "per_kg": 26.75
+   }
+  ]
+ },
+ "dalers": [
+  {
+   "merk": "Fill 3D",
+   "naam": "PETG Sky",
+   "kleur": "Helderblauw",
+   "gram": 1000,
+   "winkel": "3D Filamentshop",
+   "oud": 20.85,
+   "nu": 16.95,
+   "pct": 19
+  },
+  {
+   "merk": "Fill 3D",
+   "naam": "PETG",
+   "kleur": "Rood",
+   "gram": 1000,
+   "winkel": "3D Filamentshop",
+   "oud": 20.85,
+   "nu": 16.95,
+   "pct": 19
+  },
+  {
+   "merk": "Fill 3D",
+   "naam": "PETG Transparent",
+   "kleur": "Rood transparant",
+   "gram": 1000,
+   "winkel": "3D Filamentshop",
+   "oud": 20.85,
+   "nu": 16.95,
+   "pct": 19
+  }
+ ],
+ "dalers_afbeelding": "dalers.png",
+ "uitleg": [
+  "uitleg-01-prijs-per-kilo.png",
+  "uitleg-02-verzendkosten.png",
+  "uitleg-03-pla-vs-petg.png",
+  "uitleg-04-abs-vs-asa.png",
+  "uitleg-05-tpu.png",
+  "uitleg-06-droog-bewaren.png"
+ ],
+ "producten": 8675,
+ "winkels": 29
+}
