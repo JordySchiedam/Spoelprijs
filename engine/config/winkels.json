@@ -853,7 +853,8 @@
     "gratis_vanaf": null,
     "titel_uitsluiten": "bundle|\\bpack\\b|\\bset\\b|sample|dryer|printer|resin|nozzle|feeder|box|\\bUS\\b|\\bUK\\b|pre-?sale|TO (US|UK) ?Only",
     "_opmerking": "Officiële Eryone-webshop (Shopify, collectie filament). Verzendkosten niet gecontroleerd: €5,99 is een schatting (12 dec 2026).",
-    "max_prijs_per_kg": 90
+    "max_prijs_per_kg": 90,
+    "variant_uitsluiten": "\\bUS\\b|\\bUK\\b|TO (US|UK) ?Only|pre-?sale"
   },
   "recyclingfabrik": {
     "levertijd": {

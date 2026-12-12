@@ -330,6 +330,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     # Joybuy-samenwerkingen: "JOYBUY x ANYCUBIC", "JOYBUY&Creality", "ANYCUBICxJOYBUY" -> alleen het merk
     titel = re.sub(r"\bjoybuy\s*(?:x|&)\s*|\s*(?:x|&)\s*joybuy\b", " ", titel, flags=re.I)
     titel = re.sub(r"\b(3d-?)?print(er)?filament\b", "filament", titel, flags=re.I)
+    titel = re.sub(r"\br(PLA|PETG|ABS|ASA|TPU)\b", r"\1", titel)  # gerecycled: "rPETG" -> PETG (Recycling Fabrik)
     tekst = f"{titel} {categorie}"
     laag = tekst.lower()
     if "filament" not in laag:
@@ -474,9 +475,12 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             continue
         uniek = {id(a): a for a in index.values()}.values()
         teller = 0
+        niet_herkend: list[str] = []
+        al_bekend = 0
         for a in uniek:
             ean = a.get("ean", "").lstrip("0")
             if ean and ean in gezien:
+                al_bekend += 1
                 continue
             extra = a.get("omschrijving", "")
             std = winkels.get(sleutel, {}).get("standaard_gewicht")
@@ -484,6 +488,8 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
                 extra = f"{std} g"  # winkel zet het gewicht nergens in de feed (Coolblue: bijna altijd 1 kg)
             p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), extra)
             if not p:
+                if len(niet_herkend) < 4:
+                    niet_herkend.append(a.get("title", "")[:70])
                 continue
             if w.get("naam_opschonen"):
                 p["name"] = korte_naam(p["name"])
@@ -508,6 +514,8 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             teller += 1
             if teller >= w.get("auto_max", 2000):
                 break
+        if niet_herkend or al_bekend:
+            print(f"  auto {sleutel}: {teller} nieuw, {al_bekend} al bekend (EAN), niet herkend o.a.: {niet_herkend}")
     return nieuw
 
 
@@ -682,6 +690,8 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                 prijs = parse_prijs(v.get("price"))
                 if not prijs:
                     continue
+                if w.get("variant_uitsluiten") and re.search(w["variant_uitsluiten"], " ".join(waarden), re.I):
+                    continue  # bv. regio-varianten die niet naar ons land leveren
                 titel = f"{basis_titel} {' '.join(_zonder_dubbel(basis_titel, overig) if w.get('dubbele_opties_weg') else overig)}".strip()
                 if w.get("standaard_gewicht") and not _gewicht_gram(titel):
                     titel += f" {w['standaard_gewicht']}g"  # winkel noemt geen gewicht: standaard (meestal 1 kg)
