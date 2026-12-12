@@ -331,6 +331,7 @@ def herken_filament(titel: str, categorie: str = "", merk: str = "", kleur: str 
     titel = re.sub(r"\bjoybuy\s*(?:x|&)\s*|\s*(?:x|&)\s*joybuy\b", " ", titel, flags=re.I)
     titel = re.sub(r"\b(3d-?)?print(er)?filament\b", "filament", titel, flags=re.I)
     titel = re.sub(r"\br(PLA|PETG|ABS|ASA|TPU)\b", r"\1", titel)  # gerecycled: "rPETG" -> PETG (Recycling Fabrik)
+    categorie = re.sub(r"[\w-]*filament-and-resin[\w-]*", " ", categorie, flags=re.I)  # tag, geen hars
     tekst = f"{titel} {categorie}"
     laag = tekst.lower()
     if "filament" not in laag:
