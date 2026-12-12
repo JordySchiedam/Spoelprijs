@@ -489,7 +489,7 @@ def auto_producten(feeds: dict[str, dict], winkels: dict, bestaand: list[dict]) 
             p = herken_filament(a.get("title", ""), a.get("categorie", ""), a.get("brand", ""), a.get("kleur", ""), extra)
             if not p:
                 if len(niet_herkend) < 4:
-                    niet_herkend.append(a.get("title", "")[:70])
+                    niet_herkend.append(a.get("title", "")[:60] + " | cat: " + a.get("categorie", "")[:90])
                 continue
             if w.get("naam_opschonen"):
                 p["name"] = korte_naam(p["name"])
@@ -693,6 +693,9 @@ def _shopify(w: dict, ophaler: "Ophaler") -> dict:
                 if w.get("variant_uitsluiten") and re.search(w["variant_uitsluiten"], " ".join(waarden), re.I):
                     continue  # bv. regio-varianten die niet naar ons land leveren
                 titel = f"{basis_titel} {' '.join(_zonder_dubbel(basis_titel, overig) if w.get('dubbele_opties_weg') else overig)}".strip()
+                if not any(re.search(pat, titel, re.I) for pat, _ in MATERIALEN) and any(re.search(pat, pr.get("title", ""), re.I) for pat, _ in MATERIALEN):
+                    # _splits_titel haalde het materiaal weg ("Kleur - rPETG"): volledige producttitel terug
+                    titel = f"{pr.get('title', '')} {' '.join(overig)}".strip()
                 if w.get("standaard_gewicht") and not _gewicht_gram(titel):
                     titel += f" {w['standaard_gewicht']}g"  # winkel noemt geen gewicht: standaard (meestal 1 kg)
                 _aanbod(index, {
