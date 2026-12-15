@@ -1053,7 +1053,7 @@
     "type": "catalogus",
     "methode": "shopify",
     "collectie": "filaments",
-    "titel_uitsluiten": "hotend|toolhead|bundle|sample|muestra|\\bpack\\b|\\bkit\\b|nozzle|tube|system|accessor|footwearology",
+    "titel_uitsluiten": "hotend|toolhead|bundle|sample|muestra|\\bpack\\b|\\bkit\\b|nozzle|tube|system|accessor|footwearology|2\\.20|requiere|requires",
     "max_prijs_per_kg": 150,
     "auto_catalogus": true,
     "categorie_extra": "filament",
