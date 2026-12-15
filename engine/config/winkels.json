@@ -1036,5 +1036,31 @@
     "variant_uitsluiten": "\\bUS\\b|\\bUK\\b|pre-?sale",
     "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=33397&awinaffid=3163478&ued={url}",
     "_affiliate_opmerking": "Awin Qidi Tech (33397), geaccepteerd 12 dec 2026; deeplink naar qidi3d.com getest (tracking aw/3163478). Levering/verzending geschat (verzending vanuit China-magazijn)."
+  },
+  "recreus": {
+    "naam": "Recreus",
+    "url": "https://recreus.com",
+    "merk": "Recreus",
+    "land": "ES",
+    "valuta": "EUR",
+    "levertijd": {
+      "dagen": [
+        3,
+        7
+      ],
+      "bron": "schatting"
+    },
+    "type": "catalogus",
+    "methode": "shopify",
+    "collectie": "filaments",
+    "titel_uitsluiten": "hotend|toolhead|bundle|sample|muestra|\\bpack\\b|\\bkit\\b|nozzle|tube|system|accessor|footwearology",
+    "max_prijs_per_kg": 150,
+    "auto_catalogus": true,
+    "categorie_extra": "filament",
+    "verzending": 8.0,
+    "affiliate": true,
+    "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=128357&awinaffid=3163478&ued={url}",
+    "_affiliate_opmerking": "Awin RECREUS (128357), toegelaten 14 dec 2026, cookie 30 dagen.",
+    "_opmerking": "Spaanse fabrikant van Filaflex (TPU). Verzending 8,00 is een schatting, controleren bij een bestelling."
   }
 }
