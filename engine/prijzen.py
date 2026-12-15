@@ -219,7 +219,7 @@ def lees_feed(ruw: bytes, kolommen: dict) -> dict[str, dict]:
 MATERIALEN = [  # volgorde is belangrijk: specifieker eerst
     # PETG/PLA mogen in een woord staan (easyPETG, ecoPLA), maar niet gevolgd door een letter (Plastic)
     (r"PETG(?![a-z])", "PETG"), (r"PLA(?![a-z])", "PLA"), (r"TPU(?![a-z])", "TPU"),
-    (r"\bTPE\b", "TPE"), (r"\be?ABS\b", "ABS"), (r"\be?ASA\b", "ASA"),
+    (r"\bTPE\b", "TPE"), (r"\bfilaflex\b", "TPU"), (r"\be?ABS\b", "ABS"), (r"\be?ASA\b", "ASA"),
     (r"\b(PA|PA6|PA12|NYLON)\b", "PA"), (r"\bPC\b", "PC"),
 ]
 KLEUREN = [  # (zoekwoorden, hex) — voor het spoeltje op de site
