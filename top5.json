@@ -1,0 +1,286 @@
+{
+ "datum": "2026-12-19",
+ "carrousel": [
+  "top5-0-overzicht.png",
+  "top5-pla.png",
+  "top5-petg.png",
+  "top5-abs.png",
+  "top5-asa.png",
+  "top5-tpu.png"
+ ],
+ "top5": {
+  "PLA": [
+   {
+    "merk": "eSUN",
+    "naam": "PLA-Basic",
+    "kleuren": 30,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 11.98
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "PLA",
+    "kleuren": 7,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 12.15
+   },
+   {
+    "merk": "Creality",
+    "naam": "PLA+",
+    "kleuren": 5,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.88
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "PLA pastel",
+    "kleuren": 6,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 12.9
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "PLA Basic Textuur",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.98
+   }
+  ],
+  "PETG": [
+   {
+    "merk": "Elegoo",
+    "naam": "PETG",
+    "kleuren": 2,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 10.33
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "PETG",
+    "kleuren": 3,
+    "gram": 3000,
+    "winkel": "Filamentor",
+    "per_kg": 10.63
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "PETG",
+    "kleuren": 13,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 11.45
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "PETG",
+    "kleuren": 1,
+    "gram": 3000,
+    "winkel": "Filamentor",
+    "per_kg": 11.97
+   },
+   {
+    "merk": "eSUN",
+    "naam": "PETG-Basic",
+    "kleuren": 15,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 11.98
+   }
+  ],
+  "ABS": [
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "DiscountOffice",
+    "per_kg": 12.91
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "ABS+",
+    "kleuren": 11,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 15.9
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "ABS+",
+    "kleuren": 11,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 15.9
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "PolyLite ABS",
+    "kleuren": 3,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 16.66
+   },
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 15,
+    "gram": 1000,
+    "winkel": "DiscountOffice",
+    "per_kg": 17.69
+   }
+  ],
+  "ASA": [
+   {
+    "merk": "Rosa3D",
+    "naam": "ASA-X",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "Rosa3D",
+    "per_kg": 14.48
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "ASA",
+    "kleuren": 7,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 16.9
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "ASA",
+    "kleuren": 5,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 18.9
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "ASA",
+    "kleuren": 6,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 21.66
+   },
+   {
+    "merk": "Rosa3D",
+    "naam": "ASA MIX Kolor",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Rosa3D",
+    "per_kg": 22.17
+   }
+  ],
+  "TPU": [
+   {
+    "merk": "Smart Print",
+    "naam": "TPU",
+    "kleuren": 6,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 17.9
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "TPU",
+    "kleuren": 7,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 18.9
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "TPU 95A",
+    "kleuren": 8,
+    "gram": 1000,
+    "winkel": "Elegoo EU",
+    "per_kg": 23.98
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "TPU (Milky )",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "bol",
+    "per_kg": 25.98
+   },
+   {
+    "merk": "Eryone",
+    "naam": "TPU - ±0.03mm ( & ) EU (TO EU Only)",
+    "kleuren": 3,
+    "gram": 1000,
+    "winkel": "Eryone",
+    "per_kg": 25.98
+   }
+  ]
+ },
+ "dalers": [
+  {
+   "merk": "Fiberlogy",
+   "naam": "ASA Matte",
+   "kleur": "Naturel",
+   "gram": 750,
+   "winkel": "Fiberlogy",
+   "oud": 129.0,
+   "nu": 30.61,
+   "pct": 76
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "PLA FiberWood",
+   "kleur": "Zwart",
+   "gram": 750,
+   "winkel": "Fiberlogy",
+   "oud": 109.0,
+   "nu": 25.89,
+   "pct": 76
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "ASA Matte",
+   "kleur": "Graphite",
+   "gram": 1000,
+   "winkel": "Fiberlogy",
+   "oud": 149.0,
+   "nu": 37.03,
+   "pct": 75
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "ASA Matte",
+   "kleur": "Zwart",
+   "gram": 2500,
+   "winkel": "Fiberlogy",
+   "oud": 349.0,
+   "nu": 86.88,
+   "pct": 75
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "ABS Plus – S1",
+   "kleur": "Blauw",
+   "gram": 850,
+   "winkel": "Fiberlogy",
+   "oud": 59.4,
+   "nu": 15.17,
+   "pct": 74
+  }
+ ],
+ "dalers_afbeelding": "dalers.png",
+ "uitleg": [
+  "uitleg-01-prijs-per-kilo.png",
+  "uitleg-02-verzendkosten.png",
+  "uitleg-03-pla-vs-petg.png",
+  "uitleg-04-abs-vs-asa.png",
+  "uitleg-05-tpu.png",
+  "uitleg-06-droog-bewaren.png"
+ ],
+ "producten": 10110,
+ "winkels": 35
+}
