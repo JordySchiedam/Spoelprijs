@@ -1061,6 +1061,7 @@
     "affiliate": true,
     "affiliate_sjabloon": "https://www.awin1.com/cread.php?awinmid=128357&awinaffid=3163478&ued={url}",
     "_affiliate_opmerking": "Awin RECREUS (128357), toegelaten 14 dec 2026, cookie 30 dagen.",
-    "_opmerking": "Spaanse fabrikant van Filaflex (TPU). Verzending 8,00 is een schatting, controleren bij een bestelling."
+    "_opmerking": "Spaanse fabrikant van Filaflex (TPU). Verzending 8,00 is een schatting, controleren bij een bestelling.",
+    "variant_uitsluiten": "2\\.20|requiere|requires"
   }
 }
