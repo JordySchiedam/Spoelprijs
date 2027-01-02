@@ -1,0 +1,286 @@
+{
+ "datum": "2027-01-02",
+ "carrousel": [
+  "top5-0-overzicht.png",
+  "top5-pla.png",
+  "top5-petg.png",
+  "top5-abs.png",
+  "top5-asa.png",
+  "top5-tpu.png"
+ ],
+ "top5": {
+  "PLA": [
+   {
+    "merk": "Elegoo",
+    "naam": "PLA",
+    "kleuren": 6,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 12.15
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "PLA pastel framboos",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 12.9
+   },
+   {
+    "merk": "Creality",
+    "naam": "Hyper PLA - Hoge snelheid (30-600 mm s)",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 12.98
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "Rapid PLA+",
+    "kleuren": 11,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 13.48
+   },
+   {
+    "merk": "eSUN",
+    "naam": "PLA-Basic",
+    "kleuren": 27,
+    "gram": 1000,
+    "winkel": "Joybuy",
+    "per_kg": 13.98
+   }
+  ],
+  "PETG": [
+   {
+    "merk": "Prof. Lab",
+    "naam": "PETG",
+    "kleuren": 3,
+    "gram": 3000,
+    "winkel": "Filamentor",
+    "per_kg": 10.63
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "PETG",
+    "kleuren": 2,
+    "gram": 3000,
+    "winkel": "NozzleLab",
+    "per_kg": 10.67
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "PETG oceaanblauw",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 11.45
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "PETG",
+    "kleuren": 9,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 12.44
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "PETG",
+    "kleuren": 8,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 12.9
+   }
+  ],
+  "ABS": [
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "DiscountOffice",
+    "per_kg": 12.91
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "ABS+",
+    "kleuren": 8,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 15.9
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "ABS+",
+    "kleuren": 11,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 15.9
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "PolyLite ABS",
+    "kleuren": 2,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 16.66
+   },
+   {
+    "merk": "eSUN",
+    "naam": "ABS+",
+    "kleuren": 15,
+    "gram": 1000,
+    "winkel": "DiscountOffice",
+    "per_kg": 17.69
+   }
+  ],
+  "ASA": [
+   {
+    "merk": "Rosa3D",
+    "naam": "ASA-X",
+    "kleuren": 2,
+    "gram": 2500,
+    "winkel": "Rosa3D",
+    "per_kg": 14.48
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "ASA",
+    "kleuren": 7,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 16.9
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "ASA",
+    "kleuren": 7,
+    "gram": 1000,
+    "winkel": "DiscountOffice",
+    "per_kg": 18.79
+   },
+   {
+    "merk": "Smart Print",
+    "naam": "ASA",
+    "kleuren": 4,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 18.9
+   },
+   {
+    "merk": "Polymaker",
+    "naam": "ASA",
+    "kleuren": 6,
+    "gram": 3000,
+    "winkel": "Polymaker EU",
+    "per_kg": 21.66
+   }
+  ],
+  "TPU": [
+   {
+    "merk": "Smart Print",
+    "naam": "TPU",
+    "kleuren": 5,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 16.9
+   },
+   {
+    "merk": "Prof. Lab",
+    "naam": "TPU",
+    "kleuren": 3,
+    "gram": 1000,
+    "winkel": "Filamentor",
+    "per_kg": 18.9
+   },
+   {
+    "merk": "Eryone",
+    "naam": "TPU - ±0.03mm ( & ) EU (TO EU Only)",
+    "kleuren": 3,
+    "gram": 1000,
+    "winkel": "Eryone",
+    "per_kg": 18.98
+   },
+   {
+    "merk": "Elegoo",
+    "naam": "TPU 95A",
+    "kleuren": 7,
+    "gram": 1000,
+    "winkel": "Elegoo EU",
+    "per_kg": 23.98
+   },
+   {
+    "merk": "Anycubic",
+    "naam": "TPU",
+    "kleuren": 1,
+    "gram": 1000,
+    "winkel": "bol",
+    "per_kg": 25.99
+   }
+  ]
+ },
+ "dalers": [
+  {
+   "merk": "Fiberlogy",
+   "naam": "PETG ESD",
+   "kleur": "Zwart",
+   "gram": 1000,
+   "winkel": "Fiberlogy",
+   "oud": 489.0,
+   "nu": 117.83,
+   "pct": 76
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "Easy PETG Draft",
+   "kleur": "DRAFT-OUTLET",
+   "gram": 1000,
+   "winkel": "Fiberlogy",
+   "oud": 62.3,
+   "nu": 16.19,
+   "pct": 74
+  },
+  {
+   "merk": "Fiberlogy",
+   "naam": "Easy PETG Draft",
+   "kleur": "DRAFT-OUTLET",
+   "gram": 850,
+   "winkel": "Fiberlogy",
+   "oud": 45.0,
+   "nu": 11.74,
+   "pct": 74
+  },
+  {
+   "merk": "3DJake",
+   "naam": "ecoPLA",
+   "kleur": "Wit",
+   "gram": 1000,
+   "winkel": "3DJake",
+   "oud": 63.19,
+   "nu": 20.49,
+   "pct": 68
+  },
+  {
+   "merk": "Eryone",
+   "naam": "PLA Lite Matte - ±0.03mm EU PLA Lite Matte Rainbow",
+   "kleur": "Moss brown",
+   "gram": 1000,
+   "winkel": "Eryone",
+   "oud": 27.99,
+   "nu": 16.99,
+   "pct": 39
+  }
+ ],
+ "dalers_afbeelding": "dalers.png",
+ "uitleg": [
+  "uitleg-01-prijs-per-kilo.png",
+  "uitleg-02-verzendkosten.png",
+  "uitleg-03-pla-vs-petg.png",
+  "uitleg-04-abs-vs-asa.png",
+  "uitleg-05-tpu.png",
+  "uitleg-06-droog-bewaren.png"
+ ],
+ "producten": 10349,
+ "winkels": 35
+}
